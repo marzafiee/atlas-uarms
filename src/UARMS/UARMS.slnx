@@ -4,4 +4,6 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="UARMSApp/UARMSApp.vcxproj" />
+  <Project Path="UARMSCore/UARMSCore.vcxproj" Id="d5bbbb86-7935-4fae-acc5-20b3154f9b9a" />
+  <Project Path="UARMSTests/UARMSTests.vcxproj" Id="69627d16-2890-4e54-bed1-d6774264bd58" />
 </Solution>
