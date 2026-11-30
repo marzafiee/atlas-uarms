@@ -20,5 +20,4 @@ db.ini
 Thumbs.db
 desktop.ini
 
-# git
-.git
+vcpkg_installed/
