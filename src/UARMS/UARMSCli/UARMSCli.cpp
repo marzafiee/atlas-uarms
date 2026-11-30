@@ -1,5 +1,5 @@
 #include <iostream>
-#include "core/Version.h"
+#include "common/Version.h"
 #include "db/DriverInfo.h"
 #include <sodium.h>
 
