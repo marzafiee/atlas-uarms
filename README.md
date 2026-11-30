@@ -57,7 +57,7 @@ Visual C++ (C++17), C++/CLI Windows Forms (.NET Framework 4.8), MySQL 8.4, MySQL
 | --- | --- |
 | Inez Agbenu | Users, login, security, architecture, integration |
 | Member 2 | Academic structure and registration |
-| Member 3 | Grades, fees, transcripts, graduating list |
+| Favour Amourzang Fri Fon | Grades, fees, transcripts, graduating list |
 
 ## Contributing
 
