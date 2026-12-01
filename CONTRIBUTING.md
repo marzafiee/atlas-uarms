@@ -9,7 +9,7 @@ How we work together on Atlas UARMS.
 
 | Member | Branch | Folders you own |
 | --- | --- | --- |
-| Eyra Inez Anne-Marie Agbenu | `people` | `UARMSCore/people`, `UARMSData/people`, `common`, `db` |
+| Inez | `people` | `UARMSCore/people`, `UARMSData/people`, `common`, `db` |
 | Suzie | `academics` | `UARMSCore/academics`, `UARMSData/academics` |
 | Favour | `records` | `UARMSCore/records`, `UARMSData/records` |
 

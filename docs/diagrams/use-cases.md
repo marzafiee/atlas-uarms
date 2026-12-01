@@ -39,7 +39,7 @@ flowchart LR
         UC11(["View audit log"])
     end
 
-    subgraph Academics["academics (Member 2)"]
+    subgraph Academics["academics (Suzie)"]
         UC12(["Manage departments and programmes"])
         UC13(["Manage courses"])
         UC14(["Manage semesters and offerings"])
@@ -50,7 +50,7 @@ flowchart LR
         UC19(["View my offerings and class lists"])
     end
 
-    subgraph Records["records (Member 3)"]
+    subgraph Records["records (Favour)"]
         UC20(["Enter and edit grades"])
         UC21(["View my grades and GPA"])
         UC22(["Record fee charges and payments"])
