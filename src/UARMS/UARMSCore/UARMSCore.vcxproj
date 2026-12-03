@@ -20,9 +20,28 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="common\Version.cpp" />
+    <ClCompile Include="academics\Course.cpp" />
+    <ClCompile Include="academics\CourseOffering.cpp" />
+    <ClCompile Include="academics\Department.cpp" />
+    <ClCompile Include="academics\Enrollment.cpp" />
+    <ClCompile Include="academics\Programme.cpp" />
+    <ClCompile Include="academics\Semester.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="common\Version.h" />
+    <ClInclude Include="academics\AcademicsValidation.h" />
+    <ClInclude Include="academics\Course.h" />
+    <ClInclude Include="academics\CourseOffering.h" />
+    <ClInclude Include="academics\Department.h" />
+    <ClInclude Include="academics\Enrollment.h" />
+    <ClInclude Include="academics\ICourseRepository.h" />
+    <ClInclude Include="academics\IDepartmentRepository.h" />
+    <ClInclude Include="academics\IEnrollmentRepository.h" />
+    <ClInclude Include="academics\IOfferingRepository.h" />
+    <ClInclude Include="academics\IProgrammeRepository.h" />
+    <ClInclude Include="academics\ISemesterRepository.h" />
+    <ClInclude Include="academics\Programme.h" />
+    <ClInclude Include="academics\Semester.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
