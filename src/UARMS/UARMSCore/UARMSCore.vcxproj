@@ -25,6 +25,7 @@
     <ClCompile Include="academics\Department.cpp" />
     <ClCompile Include="academics\Enrollment.cpp" />
     <ClCompile Include="academics\Programme.cpp" />
+    <ClCompile Include="academics\RegistrationRules.cpp" />
     <ClCompile Include="academics\Semester.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -41,6 +42,7 @@
     <ClInclude Include="academics\IProgrammeRepository.h" />
     <ClInclude Include="academics\ISemesterRepository.h" />
     <ClInclude Include="academics\Programme.h" />
+    <ClInclude Include="academics\RegistrationRules.h" />
     <ClInclude Include="academics\Semester.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
