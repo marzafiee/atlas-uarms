@@ -155,6 +155,13 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="UARMSCli.cpp" />
+    <ClCompile Include="ui\AdminMenu.cpp" />
+    <ClCompile Include="ui\CliApp.cpp" />
+    <ClCompile Include="ui\Console.cpp" />
+    <ClCompile Include="ui\FacultyMenu.cpp" />
+    <ClCompile Include="ui\LoginMenu.cpp" />
+    <ClCompile Include="ui\RoleMenu.cpp" />
+    <ClCompile Include="ui\StudentMenu.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\UARMSCore\UARMSCore.vcxproj">
@@ -163,6 +170,15 @@
     <ProjectReference Include="..\UARMSData\UARMSData.vcxproj">
       <Project>{0297b73b-1429-43ba-9537-8123b075aa26}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ui\AdminMenu.h" />
+    <ClInclude Include="ui\CliApp.h" />
+    <ClInclude Include="ui\Console.h" />
+    <ClInclude Include="ui\FacultyMenu.h" />
+    <ClInclude Include="ui\LoginMenu.h" />
+    <ClInclude Include="ui\RoleMenu.h" />
+    <ClInclude Include="ui\StudentMenu.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

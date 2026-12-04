@@ -1,0 +1,33 @@
+#include "AppServices.h"
+
+#include "people/Argon2PasswordHasher.h"
+#include "people/MySqlAdminStaffRepository.h"
+#include "people/MySqlAuditLog.h"
+#include "people/MySqlFacultyRepository.h"
+#include "people/MySqlStudentRepository.h"
+#include "people/MySqlUserAccountRepository.h"
+
+namespace uarms {
+namespace data {
+
+AppServices::AppServices(Config config) : db_(std::move(config)) {
+    students_ = std::make_unique<MySqlStudentRepository>(db_);
+    faculty_ = std::make_unique<MySqlFacultyRepository>(db_);
+    adminStaff_ = std::make_unique<MySqlAdminStaffRepository>(db_);
+    accounts_ = std::make_unique<MySqlUserAccountRepository>(db_);
+    hasher_ = std::make_unique<Argon2PasswordHasher>();
+    audit_ = std::make_unique<MySqlAuditLog>(db_);
+    // [3] Suzie and Favour: create your repositories here, e.g.
+    //     courses_ = std::make_unique<MySqlCourseRepository>(db_);
+
+    auth_ = std::make_unique<AuthService>(*accounts_, *hasher_, *audit_);
+    people_ = std::make_unique<PeopleService>(
+        *students_, *faculty_, *adminStaff_, *accounts_, *hasher_, *audit_);
+    // [3] Suzie and Favour: create your services here, e.g.
+    //     academics_ = std::make_unique<AcademicService>(*courses_, *audit_);
+}
+
+AppServices::~AppServices() = default;
+
+} // namespace data
+} // namespace uarms
