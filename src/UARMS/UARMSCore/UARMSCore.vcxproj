@@ -23,6 +23,14 @@
     <ClCompile Include="common\Role.cpp" />
     <ClCompile Include="common\Validation.cpp" />
     <ClCompile Include="common\Version.cpp" />
+    <ClCompile Include="people\AdminStaff.cpp" />
+    <ClCompile Include="people\AuthService.cpp" />
+    <ClCompile Include="people\Faculty.cpp" />
+    <ClCompile Include="people\PeopleService.cpp" />
+    <ClCompile Include="people\Person.cpp" />
+    <ClCompile Include="people\Student.cpp" />
+    <ClCompile Include="people\UserAccount.cpp" />
+    <ClCompile Include="people\Username.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="common\AccessControl.h" />
@@ -33,6 +41,20 @@
     <ClInclude Include="common\Session.h" />
     <ClInclude Include="common\Validation.h" />
     <ClInclude Include="common\Version.h" />
+    <ClInclude Include="people\AdminStaff.h" />
+    <ClInclude Include="people\AuthService.h" />
+    <ClInclude Include="people\Faculty.h" />
+    <ClInclude Include="people\IAdminStaffRepository.h" />
+    <ClInclude Include="people\IAuditLog.h" />
+    <ClInclude Include="people\IFacultyRepository.h" />
+    <ClInclude Include="people\IPasswordHasher.h" />
+    <ClInclude Include="people\IStudentRepository.h" />
+    <ClInclude Include="people\IUserAccountRepository.h" />
+    <ClInclude Include="people\PeopleService.h" />
+    <ClInclude Include="people\Person.h" />
+    <ClInclude Include="people\Student.h" />
+    <ClInclude Include="people\UserAccount.h" />
+    <ClInclude Include="people\Username.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

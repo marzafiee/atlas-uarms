@@ -155,17 +155,33 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AppServices.h" />
     <ClInclude Include="db\Config.h" />
     <ClInclude Include="db\Database.h" />
     <ClInclude Include="db\DriverInfo.h" />
     <ClInclude Include="db\Repository.h" />
     <ClInclude Include="db\SqlHelpers.h" />
+    <ClInclude Include="people\Argon2PasswordHasher.h" />
+    <ClInclude Include="people\MySqlAdminStaffRepository.h" />
+    <ClInclude Include="people\MySqlAuditLog.h" />
+    <ClInclude Include="people\MySqlFacultyRepository.h" />
+    <ClInclude Include="people\MySqlStudentRepository.h" />
+    <ClInclude Include="people\MySqlUserAccountRepository.h" />
+    <ClInclude Include="people\PersonRows.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="AppServices.cpp" />
     <ClCompile Include="db\Config.cpp" />
     <ClCompile Include="db\Database.cpp" />
     <ClCompile Include="db\DriverInfo.cpp" />
     <ClCompile Include="db\SqlHelpers.cpp" />
+    <ClCompile Include="people\Argon2PasswordHasher.cpp" />
+    <ClCompile Include="people\MySqlAdminStaffRepository.cpp" />
+    <ClCompile Include="people\MySqlAuditLog.cpp" />
+    <ClCompile Include="people\MySqlFacultyRepository.cpp" />
+    <ClCompile Include="people\MySqlStudentRepository.cpp" />
+    <ClCompile Include="people\MySqlUserAccountRepository.cpp" />
+    <ClCompile Include="people\PersonRows.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
