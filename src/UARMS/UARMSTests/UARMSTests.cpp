@@ -324,6 +324,9 @@ void testAuthService() {
 
 } // namespace
 
+// Suzie's tests, in AcademicsTests.cpp. They add to passed and failed.
+void testAcademics(int& passed, int& failed);
+
 int main() {
     std::cout << "Atlas UARMS tests\n\n";
     testAccessControl();
@@ -334,7 +337,7 @@ int main() {
     testPasswordPolicy();
     testArgon2();
     testAuthService();
-    // Suzie: testAcademics();
+    testAcademics(passed, failed); // Suzie: AcademicsTests.cpp
     // Favour: testRecords();
 
     std::cout << "\n" << passed << " passed, " << failed << " failed\n";
