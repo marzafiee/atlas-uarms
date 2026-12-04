@@ -12,6 +12,7 @@ namespace validation {
 std::string trim(const std::string& text);
 
 std::string toLower(const std::string& text);
+std::string toUpper(const std::string& text);
 
 // Throws ValidationError("<field> is required.") if text is empty after
 // trimming, or if it is longer than maxLength.
@@ -34,6 +35,10 @@ bool isPhone(const std::string& text);
 
 // true if text is exactly `count` digits.
 bool isDigits(const std::string& text, std::size_t count);
+
+// true for a staff number with this prefix and 4 digits, e.g.
+// isStaffNumber("FAC0001", "FAC"). Upper or lower case both count.
+bool isStaffNumber(const std::string& text, const std::string& prefix);
 
 } // namespace validation
 } // namespace uarms

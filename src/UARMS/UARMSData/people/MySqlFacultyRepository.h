@@ -13,6 +13,8 @@ class MySqlFacultyRepository : public Repository<Faculty>,
     explicit MySqlFacultyRepository(Database& db) : Repository<Faculty>(db) {}
 
     std::optional<Faculty> findById(int personId) override;
+    std::optional<Faculty>
+    findByStaffNumber(const std::string& staffNumber) override;
     std::vector<Faculty> search(const std::string& text, int limit,
                                 int offset) override;
     int add(Faculty& faculty) override;

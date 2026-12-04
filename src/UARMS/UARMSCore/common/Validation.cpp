@@ -49,6 +49,14 @@ std::string toLower(const std::string& text) {
     return result;
 }
 
+std::string toUpper(const std::string& text) {
+    std::string result = text;
+    for (char& c : result) {
+        c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    }
+    return result;
+}
+
 void required(const std::string& text, const std::string& field,
               std::size_t maxLength) {
     if (trim(text).empty()) {
@@ -126,6 +134,15 @@ bool isDigits(const std::string& text, std::size_t count) {
         }
     }
     return true;
+}
+
+bool isStaffNumber(const std::string& text, const std::string& prefix) {
+    if (text.size() != prefix.size() + 4) {
+        return false;
+    }
+    std::string start = toLower(text.substr(0, prefix.size()));
+    return start == toLower(prefix) &&
+           isDigits(text.substr(prefix.size()), 4);
 }
 
 } // namespace validation

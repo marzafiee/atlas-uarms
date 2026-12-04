@@ -13,6 +13,7 @@
 #include "IUserAccountRepository.h"
 #include "Student.h"
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -63,6 +64,18 @@ class PeopleService {
                               const std::string& indexNumber);
     Faculty getFaculty(const Session& session, int personId);
     AdminStaff getAdminStaff(const Session& session, int personId);
+    // Admin only. staffNumber like "FAC0001" / "ADM0001".
+    Faculty getFacultyByStaffNumber(const Session& session,
+                                    const std::string& staffNumber);
+    AdminStaff getAdminStaffByStaffNumber(const Session& session,
+                                          const std::string& staffNumber);
+
+    // Admin only. Finds anyone by the number people actually use: an
+    // 8-digit index number, or a staff number (FAC0001, ADM0001). The
+    // result is a Student, Faculty or AdminStaff behind a Person pointer
+    // (polymorphism), so screens never ask for the database person_id.
+    std::unique_ptr<Person> findByNumber(const Session& session,
+                                         const std::string& number);
 
     std::vector<Student> searchStudents(const Session& session,
                                         const std::string& text,
@@ -70,6 +83,9 @@ class PeopleService {
     std::vector<Faculty> searchFaculty(const Session& session,
                                        const std::string& text,
                                        int limit = 20, int offset = 0);
+    std::vector<AdminStaff> searchAdminStaff(const Session& session,
+                                             const std::string& text,
+                                             int limit = 20, int offset = 0);
 
     void updateStudent(const Session& session, const Student& student);
     void updateFaculty(const Session& session, const Faculty& faculty);

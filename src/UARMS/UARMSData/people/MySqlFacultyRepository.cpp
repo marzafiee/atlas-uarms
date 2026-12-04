@@ -57,6 +57,22 @@ std::optional<Faculty> MySqlFacultyRepository::findById(int personId) {
     }
 }
 
+std::optional<Faculty>
+MySqlFacultyRepository::findByStaffNumber(const std::string& staffNumber) {
+    try {
+        auto statement =
+            prepare(db_, selectFaculty() + "WHERE f.staff_number = ?");
+        statement->setString(1, staffNumber);
+        auto rs = runQuery(*statement);
+        if (!rs->next()) {
+            return std::nullopt;
+        }
+        return mapRow(*rs);
+    } catch (const sql::SQLException& e) {
+        rethrowDb(e, "Loading the lecturer");
+    }
+}
+
 std::vector<Faculty> MySqlFacultyRepository::search(const std::string& text,
                                                     int limit, int offset) {
     try {

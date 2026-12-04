@@ -17,8 +17,7 @@ std::string orDash(const std::string& value) {
 std::string idOrDash(int id) { return id == 0 ? "-" : std::to_string(id); }
 
 void printPersonPart(const Person& person) {
-    std::cout << "  Person ID      : " << person.personId() << "\n"
-              << "  Name           : " << person.fullName() << "\n"
+    std::cout << "  Name           : " << person.fullName() << "\n"
               << "  Preferred name : " << person.preferredName() << "\n"
               << "  Username       : " << person.username() << "\n"
               << "  School email   : " << person.schoolEmail() << "\n"

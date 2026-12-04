@@ -9,9 +9,32 @@
 #include "people/Argon2PasswordHasher.h"
 
 #include <iostream>
+#include <memory>
 
 namespace uarms {
 namespace cli {
+
+namespace {
+
+std::string orDash(const std::string& value) {
+    return value.empty() ? "-" : value;
+}
+
+// Pads text with spaces (or cuts it) to width, for table columns.
+std::string padded(std::string text, std::size_t width) {
+    if (text.size() >= width) {
+        text.resize(width - 1);
+    }
+    text.resize(width, ' ');
+    return text;
+}
+
+// "Dr. Kofi Adjei", or just the name when there is no title.
+std::string titledName(const Faculty& f) {
+    return f.title().empty() ? f.fullName() : f.title() + " " + f.fullName();
+}
+
+} // namespace
 
 void AdminMenu::show() {
     while (true) {
@@ -20,10 +43,10 @@ void AdminMenu::show() {
                   << "   1. Create a student\n"
                   << "   2. Create a lecturer (faculty)\n"
                   << "   3. Create an admin staff member\n"
-                  << "   4. Find a student (index number or person ID)\n"
+                  << "   4. Find a student (index number)\n"
                   << "   5. Search students\n"
-                  << "   6. Search lecturers\n"
-                  << "   7. Edit a student (index number or person ID)\n"
+                  << "   6. Search staff (lecturers and admin)\n"
+                  << "   7. Edit a student (index number)\n"
                   << "   8. Deactivate a person\n"
                   << "  Accounts\n"
                   << "   9. Create a login for an existing person\n"
@@ -58,7 +81,7 @@ void AdminMenu::show() {
             attempt([this] { searchStudents(); });
             break;
         case 6:
-            attempt([this] { searchFaculty(); });
+            attempt([this] { searchStaff(); });
             break;
         case 7:
             attempt([this] { editStudent(); });
@@ -192,21 +215,32 @@ void AdminMenu::createAdminStaff() {
 
 Student AdminMenu::askForStudent() {
     std::string text = validation::trim(
-        Console::readRequired("Index number (8 digits) or person ID: "));
-    if (validation::isDigits(text, 8)) {
-        return services_.people().getStudentByIndex(session_, text);
+        Console::readRequired("Index number (8 digits, e.g. 47152026): "));
+    if (!validation::isDigits(text, 8)) {
+        throw ValidationError("An index number has 8 digits, e.g. 47152026. "
+                              "Use option 5 to search by name.");
     }
-    int id = 0;
-    try {
-        std::size_t used = 0;
-        id = std::stoi(text, &used);
-        if (used != text.size()) {
-            throw ValidationError("not a number");
-        }
-    } catch (const std::exception&) {
-        throw ValidationError("Type an 8-digit index number or a person ID.");
+    return services_.people().getStudentByIndex(session_, text);
+}
+
+std::unique_ptr<Person> AdminMenu::askForPerson() {
+    std::unique_ptr<Person> person = services_.people().findByNumber(
+        session_,
+        Console::readRequired("Index or staff number (e.g. 47152026, FAC0001, "
+                              "ADM0001): "));
+    std::cout << "  Found: " << describe(*person) << "\n";
+    return person;
+}
+
+std::string AdminMenu::describe(const Person& person) {
+    std::string kind = "admin staff";
+    if (person.personType() == PersonType::Student) {
+        kind = "student";
+    } else if (person.personType() == PersonType::Faculty) {
+        kind = "lecturer";
     }
-    return services_.people().getStudent(session_, id);
+    return person.fullName() + " (" + kind + ", username " +
+           person.username() + ")";
 }
 
 void AdminMenu::findStudent() {
@@ -224,32 +258,40 @@ void AdminMenu::searchStudents() {
         std::cout << "  No students found.\n";
         return;
     }
-    std::cout << "  ID   Index     Name                          Status\n";
+    std::cout << "  Index     Name                          Username"
+                 "             Status\n";
     for (const Student& s : students) {
-        std::string name = s.fullName();
-        name.resize(30, ' ');
-        std::cout << "  " << s.personId() << "\t" << s.indexNumber() << "  "
-                  << name << toString(s.status())
+        std::cout << "  " << s.indexNumber() << "  " << padded(s.fullName(), 30)
+                  << padded(s.username(), 21) << toString(s.status())
                   << (s.isActive() ? "" : " (deactivated)") << "\n";
     }
     std::cout << "  " << students.size() << " shown (max 50).\n";
 }
 
-void AdminMenu::searchFaculty() {
-    Console::printHeader("Search lecturers");
+void AdminMenu::searchStaff() {
+    Console::printHeader("Search staff");
     std::string text =
         Console::readLine("Name, username or staff number (Enter = all): ");
-    std::vector<Faculty> list =
+    std::vector<Faculty> lecturers =
         services_.people().searchFaculty(session_, text, 50, 0);
-    if (list.empty()) {
-        std::cout << "  No lecturers found.\n";
+    std::vector<AdminStaff> admins =
+        services_.people().searchAdminStaff(session_, text, 50, 0);
+    if (lecturers.empty() && admins.empty()) {
+        std::cout << "  No staff found.\n";
         return;
     }
-    for (const Faculty& f : list) {
-        std::cout << "  " << f.personId() << "\t" << f.staffNumber() << "  "
-                  << f.title() << " " << f.fullName() << ", "
-                  << f.academicRank()
+    std::cout << "  Staff no  Name                          Username"
+                 "             Role\n";
+    for (const Faculty& f : lecturers) {
+        std::cout << "  " << f.staffNumber() << "   "
+                  << padded(titledName(f), 30)
+                  << padded(f.username(), 21) << orDash(f.academicRank())
                   << (f.isActive() ? "" : " (deactivated)") << "\n";
+    }
+    for (const AdminStaff& a : admins) {
+        std::cout << "  " << a.staffNumber() << "   " << padded(a.fullName(), 30)
+                  << padded(a.username(), 21) << orDash(a.jobTitle())
+                  << (a.isActive() ? "" : " (deactivated)") << "\n";
     }
 }
 
@@ -297,23 +339,26 @@ void AdminMenu::deactivatePerson() {
     Console::printHeader("Deactivate a person");
     std::cout << "  Records are never deleted. A deactivated person cannot "
                  "log in.\n";
-    int id = Console::readInt("Person ID: ", 1, 100000000);
-    if (!Console::confirm("Deactivate person " + std::to_string(id) + "?")) {
+    std::unique_ptr<Person> person = askForPerson();
+    if (!Console::confirm("Deactivate " + person->fullName() + "?")) {
         return;
     }
-    services_.people().deactivatePerson(session_, id);
+    services_.people().deactivatePerson(session_, person->personId());
     Console::printSuccess("Person deactivated.");
 }
 
 void AdminMenu::createLogin() {
     Console::printHeader("Create a login for an existing person");
     std::cout << "  For people added without a login, e.g. the sample "
-                 "people (IDs 1 to 8).\n";
-    int id = Console::readInt("Person ID: ", 1, 100000000);
-    std::string temporary = services_.people().createLogin(session_, id);
+                 "people.\n  Find their number with option 5 or 6.\n";
+    std::unique_ptr<Person> person = askForPerson();
+    if (!Console::confirm("Create a login for " + person->fullName() + "?")) {
+        return;
+    }
+    std::string temporary =
+        services_.people().createLogin(session_, person->personId());
     Console::printSuccess("Login created.");
-    std::cout << "  Temporary password : " << temporary
-              << "\n  Their username is in their profile (option 4).\n";
+    printTemporaryPassword(person->username(), temporary);
 }
 
 void AdminMenu::unlockAccount() {

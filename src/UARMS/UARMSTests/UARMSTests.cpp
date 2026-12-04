@@ -196,6 +196,11 @@ void testValidation() {
     check(validation::isPhone("+233 24 123 4567"), "Ghana phone accepted");
     check(!validation::isPhone("12ab"), "bad phone rejected");
     check(validation::trim("  Ama \n") == "Ama", "trim()");
+    check(validation::isStaffNumber("FAC0001", "FAC"), "FAC0001 is a staff number");
+    check(validation::isStaffNumber("adm0012", "ADM"), "adm0012 accepted (any case)");
+    check(!validation::isStaffNumber("FAC01", "FAC"), "FAC01 rejected (4 digits)");
+    check(!validation::isStaffNumber("ADM0001", "FAC"), "ADM0001 is not a FAC number");
+    check(validation::toUpper("fac0001") == "FAC0001", "toUpper()");
 }
 
 void testUsername() {

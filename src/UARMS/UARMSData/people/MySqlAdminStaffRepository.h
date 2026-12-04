@@ -15,6 +15,8 @@ class MySqlAdminStaffRepository : public Repository<AdminStaff>,
         : Repository<AdminStaff>(db) {}
 
     std::optional<AdminStaff> findById(int personId) override;
+    std::optional<AdminStaff>
+    findByStaffNumber(const std::string& staffNumber) override;
     std::vector<AdminStaff> search(const std::string& text, int limit,
                                    int offset) override;
     int add(AdminStaff& staff) override;

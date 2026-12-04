@@ -15,6 +15,9 @@ class IAdminStaffRepository {
     virtual ~IAdminStaffRepository() = default;
 
     virtual std::optional<AdminStaff> findById(int personId) = 0;
+    // staffNumber like "ADM0001".
+    virtual std::optional<AdminStaff>
+    findByStaffNumber(const std::string& staffNumber) = 0;
     virtual std::vector<AdminStaff> search(const std::string& text,
                                            int limit, int offset) = 0;
     // Fills in personId, username, schoolEmail and staffNumber.

@@ -57,6 +57,22 @@ std::optional<AdminStaff> MySqlAdminStaffRepository::findById(int personId) {
     }
 }
 
+std::optional<AdminStaff>
+MySqlAdminStaffRepository::findByStaffNumber(const std::string& staffNumber) {
+    try {
+        auto statement =
+            prepare(db_, selectAdminStaff() + "WHERE a.staff_number = ?");
+        statement->setString(1, staffNumber);
+        auto rs = runQuery(*statement);
+        if (!rs->next()) {
+            return std::nullopt;
+        }
+        return mapRow(*rs);
+    } catch (const sql::SQLException& e) {
+        rethrowDb(e, "Loading the admin staff member");
+    }
+}
+
 std::vector<AdminStaff>
 MySqlAdminStaffRepository::search(const std::string& text, int limit,
                                   int offset) {

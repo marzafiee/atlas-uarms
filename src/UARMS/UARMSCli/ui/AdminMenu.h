@@ -4,6 +4,9 @@
 
 #include "RoleMenu.h"
 
+#include <memory>
+#include <string>
+
 namespace uarms {
 namespace cli {
 
@@ -18,7 +21,7 @@ class AdminMenu : public RoleMenu {
     void createAdminStaff();
     void findStudent();
     void searchStudents();
-    void searchFaculty();
+    void searchStaff(); // lecturers and admin staff
     void editStudent();
     void createLogin();
     void unlockAccount();
@@ -26,8 +29,13 @@ class AdminMenu : public RoleMenu {
     void deactivatePerson();
     void systemInfo();
 
-    // Asks for an index number or a person ID and loads that student.
+    // Asks for an index number and loads that student.
     Student askForStudent();
+    // Asks for an index number or a staff number (FAC0001, ADM0001) and
+    // loads that person. Users never type the database person_id.
+    std::unique_ptr<Person> askForPerson();
+    // "Kofi Adjei (lecturer, username kofi.adjei)"
+    static std::string describe(const Person& person);
 
     // Asks for the Person fields shared by everyone.
     static void readPersonFields(Person& person);

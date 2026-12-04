@@ -170,6 +170,55 @@ std::vector<Faculty> PeopleService::searchFaculty(const Session& session,
     return faculty_.search(validation::trim(text), limit, offset);
 }
 
+std::vector<AdminStaff>
+PeopleService::searchAdminStaff(const Session& session, const std::string& text,
+                                int limit, int offset) {
+    AccessControl::require(session, Permission::ManagePeople);
+    return adminStaff_.search(validation::trim(text), limit, offset);
+}
+
+Faculty PeopleService::getFacultyByStaffNumber(const Session& session,
+                                               const std::string& staffNumber) {
+    AccessControl::require(session, Permission::ManagePeople);
+    std::string number = validation::toUpper(validation::trim(staffNumber));
+    std::optional<Faculty> faculty = faculty_.findByStaffNumber(number);
+    if (!faculty) {
+        throw NotFoundError("No lecturer with staff number " + number + ".");
+    }
+    return *faculty;
+}
+
+AdminStaff
+PeopleService::getAdminStaffByStaffNumber(const Session& session,
+                                          const std::string& staffNumber) {
+    AccessControl::require(session, Permission::ManagePeople);
+    std::string number = validation::toUpper(validation::trim(staffNumber));
+    std::optional<AdminStaff> staff = adminStaff_.findByStaffNumber(number);
+    if (!staff) {
+        throw NotFoundError("No admin staff with staff number " + number +
+                            ".");
+    }
+    return *staff;
+}
+
+std::unique_ptr<Person> PeopleService::findByNumber(const Session& session,
+                                                    const std::string& number) {
+    AccessControl::require(session, Permission::ManagePeople);
+    std::string text = validation::trim(number);
+    if (validation::isDigits(text, 8)) {
+        return std::make_unique<Student>(getStudentByIndex(session, text));
+    }
+    if (validation::isStaffNumber(text, "FAC")) {
+        return std::make_unique<Faculty>(getFacultyByStaffNumber(session, text));
+    }
+    if (validation::isStaffNumber(text, "ADM")) {
+        return std::make_unique<AdminStaff>(
+            getAdminStaffByStaffNumber(session, text));
+    }
+    throw ValidationError("Type an index number (8 digits, e.g. 47152026) or "
+                          "a staff number (e.g. FAC0001 or ADM0001).");
+}
+
 void PeopleService::updateStudent(const Session& session,
                                   const Student& student) {
     AccessControl::require(session, Permission::ManagePeople);
