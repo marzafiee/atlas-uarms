@@ -1,5 +1,6 @@
 #include "AdminMenu.h"
 
+#include "AcademicsMenu.h"
 #include "Console.h"
 #include "common/DateTime.h"
 #include "common/Exceptions.h"
@@ -57,7 +58,7 @@ void AdminMenu::show() {
                   << "  13. Update my phone\n"
                   << "  14. Change my password\n"
                   << "  15. System info\n"
-                  // Suzie: << "  20. Academics (courses, offerings)\n"
+                  << "  20. Academics (courses, offerings, registration)\n"
                   // Favour: << "  30. Records (grades, fees, reports)\n"
                   << "   0. Log out\n";
 
@@ -110,7 +111,9 @@ void AdminMenu::show() {
         case 15:
             attempt([this] { systemInfo(); });
             break;
-        // Suzie:  case 20: AcademicsMenu(services_, session_).show(); break;
+        case 20:
+            AcademicsMenu(services_, session_).show();
+            break;
         // Favour: case 30: RecordsMenu(services_, session_).show(); break;
         default:
             Console::printError("Not a menu option.");

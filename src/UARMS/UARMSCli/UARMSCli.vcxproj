@@ -155,6 +155,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="UARMSCli.cpp" />
+    <ClCompile Include="ui\AcademicsMenu.cpp" />
     <ClCompile Include="ui\AdminMenu.cpp" />
     <ClCompile Include="ui\CliApp.cpp" />
     <ClCompile Include="ui\Console.cpp" />
@@ -172,6 +173,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ui\AcademicsMenu.h" />
     <ClInclude Include="ui\AdminMenu.h" />
     <ClInclude Include="ui\CliApp.h" />
     <ClInclude Include="ui\Console.h" />

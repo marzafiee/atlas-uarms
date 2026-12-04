@@ -1,5 +1,6 @@
 #include "StudentMenu.h"
 
+#include "AcademicsMenu.h"
 #include "Console.h"
 
 #include <iostream>
@@ -13,8 +14,8 @@ void StudentMenu::show() {
         std::cout << "   1. My profile\n"
                   << "   2. Update my contact details\n"
                   << "   3. Change my password\n"
-                  // Suzie:  << "   4. Course catalogue\n"
-                  //         << "   5. Register for a course\n"
+                  << "   4. Course catalogue\n"
+                  << "   5. Register or drop courses\n"
                   // Favour: << "   6. My fees\n"
                   //         << "   7. My transcript\n"
                   << "   0. Log out\n";
@@ -32,7 +33,12 @@ void StudentMenu::show() {
         case 3:
             attempt([this] { changeMyPassword(); });
             break;
-        // Suzie:  case 4 and 5
+        case 4:
+            attempt([this] { AcademicsMenu(services_, session_).showCatalogue(); });
+            break;
+        case 5:
+            AcademicsMenu(services_, session_).studentRegistration();
+            break;
         // Favour: case 6 and 7
         default:
             Console::printError("Not a menu option.");
