@@ -155,10 +155,17 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="db\Config.h" />
+    <ClInclude Include="db\Database.h" />
     <ClInclude Include="db\DriverInfo.h" />
+    <ClInclude Include="db\Repository.h" />
+    <ClInclude Include="db\SqlHelpers.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="db\Config.cpp" />
+    <ClCompile Include="db\Database.cpp" />
     <ClCompile Include="db\DriverInfo.cpp" />
+    <ClCompile Include="db\SqlHelpers.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

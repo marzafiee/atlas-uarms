@@ -19,9 +19,19 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="common\AccessControl.cpp" />
+    <ClCompile Include="common\Role.cpp" />
+    <ClCompile Include="common\Validation.cpp" />
     <ClCompile Include="common\Version.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="common\AccessControl.h" />
+    <ClInclude Include="common\DateTime.h" />
+    <ClInclude Include="common\Exceptions.h" />
+    <ClInclude Include="common\Permission.h" />
+    <ClInclude Include="common\Role.h" />
+    <ClInclude Include="common\Session.h" />
+    <ClInclude Include="common\Validation.h" />
     <ClInclude Include="common\Version.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
