@@ -23,7 +23,7 @@ void AdminMenu::show() {
                   << "   4. Find a student (index number or person ID)\n"
                   << "   5. Search students\n"
                   << "   6. Search lecturers\n"
-                  << "   7. Edit a student\n"
+                  << "   7. Edit a student (index number or person ID)\n"
                   << "   8. Deactivate a person\n"
                   << "  Accounts\n"
                   << "   9. Create a login for an existing person\n"
@@ -190,21 +190,28 @@ void AdminMenu::createAdminStaff() {
                            created.temporaryPassword);
 }
 
-void AdminMenu::findStudent() {
-    Console::printHeader("Find a student");
-    std::string text =
-        Console::readRequired("Index number (8 digits) or person ID: ");
+Student AdminMenu::askForStudent() {
+    std::string text = validation::trim(
+        Console::readRequired("Index number (8 digits) or person ID: "));
     if (validation::isDigits(text, 8)) {
-        printStudent(services_.people().getStudentByIndex(session_, text));
-        return;
+        return services_.people().getStudentByIndex(session_, text);
     }
     int id = 0;
     try {
-        id = std::stoi(text);
+        std::size_t used = 0;
+        id = std::stoi(text, &used);
+        if (used != text.size()) {
+            throw ValidationError("not a number");
+        }
     } catch (const std::exception&) {
         throw ValidationError("Type an 8-digit index number or a person ID.");
     }
-    printStudent(services_.people().getStudent(session_, id));
+    return services_.people().getStudent(session_, id);
+}
+
+void AdminMenu::findStudent() {
+    Console::printHeader("Find a student");
+    printStudent(askForStudent());
 }
 
 void AdminMenu::searchStudents() {
@@ -248,8 +255,9 @@ void AdminMenu::searchFaculty() {
 
 void AdminMenu::editStudent() {
     Console::printHeader("Edit a student");
-    int id = Console::readInt("Person ID of the student: ", 1, 100000000);
-    Student s = services_.people().getStudent(session_, id);
+    Student s = askForStudent();
+    std::cout << "  Editing " << s.fullName() << " (" << s.indexNumber()
+              << ").\n";
     std::cout << "  Press Enter to keep the value in [brackets].\n";
 
     s.setFirstName(Console::readOrKeep("First name", s.firstName()));

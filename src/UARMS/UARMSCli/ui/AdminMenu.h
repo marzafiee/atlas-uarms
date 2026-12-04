@@ -26,6 +26,9 @@ class AdminMenu : public RoleMenu {
     void deactivatePerson();
     void systemInfo();
 
+    // Asks for an index number or a person ID and loads that student.
+    Student askForStudent();
+
     // Asks for the Person fields shared by everyone.
     static void readPersonFields(Person& person);
     static void printTemporaryPassword(const std::string& username,

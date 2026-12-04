@@ -81,8 +81,8 @@ bool CliApp::forcePasswordChange(Session& session) {
                  "own now.\n";
     for (int tries = 0; tries < 3; ++tries) {
         try {
-            std::string current =
-                Console::readPassword("Temporary password: ");
+            std::string current = Console::readPassword(
+                "Current password (the temporary one): ");
             std::string next = Console::readPassword(
                 "New password (8+ chars, a letter and a number): ");
             if (next != Console::readPassword("New password again: ")) {
