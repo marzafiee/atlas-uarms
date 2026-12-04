@@ -156,6 +156,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AppServices.h" />
+    <ClInclude Include="academics\MySqlCourseRepository.h" />
+    <ClInclude Include="academics\MySqlDepartmentRepository.h" />
+    <ClInclude Include="academics\MySqlEnrollmentRepository.h" />
+    <ClInclude Include="academics\MySqlOfferingRepository.h" />
+    <ClInclude Include="academics\MySqlProgrammeRepository.h" />
+    <ClInclude Include="academics\MySqlSemesterRepository.h" />
     <ClInclude Include="db\Config.h" />
     <ClInclude Include="db\Database.h" />
     <ClInclude Include="db\DriverInfo.h" />
@@ -171,6 +177,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AppServices.cpp" />
+    <ClCompile Include="academics\MySqlCourseRepository.cpp" />
+    <ClCompile Include="academics\MySqlDepartmentRepository.cpp" />
+    <ClCompile Include="academics\MySqlEnrollmentRepository.cpp" />
+    <ClCompile Include="academics\MySqlOfferingRepository.cpp" />
+    <ClCompile Include="academics\MySqlProgrammeRepository.cpp" />
+    <ClCompile Include="academics\MySqlSemesterRepository.cpp" />
     <ClCompile Include="db\Config.cpp" />
     <ClCompile Include="db\Database.cpp" />
     <ClCompile Include="db\DriverInfo.cpp" />

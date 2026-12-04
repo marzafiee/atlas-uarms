@@ -1,5 +1,11 @@
 #include "AppServices.h"
 
+#include "academics/MySqlCourseRepository.h"
+#include "academics/MySqlDepartmentRepository.h"
+#include "academics/MySqlEnrollmentRepository.h"
+#include "academics/MySqlOfferingRepository.h"
+#include "academics/MySqlProgrammeRepository.h"
+#include "academics/MySqlSemesterRepository.h"
 #include "people/Argon2PasswordHasher.h"
 #include "people/MySqlAdminStaffRepository.h"
 #include "people/MySqlAuditLog.h"
@@ -19,12 +25,24 @@ AppServices::AppServices(Config config) : db_(std::move(config)) {
     audit_ = std::make_unique<MySqlAuditLog>(db_);
     // [3] Suzie and Favour: create your repositories here, e.g.
     //     courses_ = std::make_unique<MySqlCourseRepository>(db_);
+    departments_ = std::make_unique<MySqlDepartmentRepository>(db_);
+    programmes_ = std::make_unique<MySqlProgrammeRepository>(db_);
+    courses_ = std::make_unique<MySqlCourseRepository>(db_);
+    semesters_ = std::make_unique<MySqlSemesterRepository>(db_);
+    offerings_ = std::make_unique<MySqlOfferingRepository>(db_);
+    enrollments_ = std::make_unique<MySqlEnrollmentRepository>(db_);
 
     auth_ = std::make_unique<AuthService>(*accounts_, *hasher_, *audit_);
     people_ = std::make_unique<PeopleService>(
         *students_, *faculty_, *adminStaff_, *accounts_, *hasher_, *audit_);
     // [3] Suzie and Favour: create your services here, e.g.
     //     academics_ = std::make_unique<AcademicService>(*courses_, *audit_);
+    academics_ = std::make_unique<AcademicService>(*departments_, *programmes_, *courses_,
+                                                   *semesters_, *offerings_, *enrollments_,
+                                                   *faculty_, *audit_);
+    registration_ = std::make_unique<RegistrationService>(*semesters_, *offerings_,
+                                                          *enrollments_, *courses_, *students_,
+                                                          *faculty_, *audit_);
 }
 
 AppServices::~AppServices() = default;

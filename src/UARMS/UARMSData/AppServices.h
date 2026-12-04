@@ -5,6 +5,8 @@
 // Owner: Inez. Suzie and Favour: add your service in the 3 marked places
 // (here twice, and in AppServices.cpp).
 
+#include "academics/AcademicService.h"
+#include "academics/RegistrationService.h"
 #include "db/Config.h"
 #include "db/Database.h"
 #include "people/AuthService.h"
@@ -27,8 +29,9 @@ class AppServices {
     PeopleService& people() { return *people_; }
     Database& database() { return db_; }
 
-    // [1] Suzie:  AcademicService& academics() { return *academics_; }
-    //             RegistrationService& registration() { return *registration_; }
+    // [1] Suzie
+    AcademicService& academics() { return *academics_; }
+    RegistrationService& registration() { return *registration_; }
     // [1] Favour: GradingService& grading() { return *grading_; }
     //             FeeService& fees() { return *fees_; }
     //             TranscriptService& transcripts() { return *transcripts_; }
@@ -47,11 +50,19 @@ class AppServices {
     std::unique_ptr<IAuditLog> audit_;
     // [2] Suzie and Favour: your repositories go here, e.g.
     //     std::unique_ptr<ICourseRepository> courses_;
+    std::unique_ptr<IDepartmentRepository> departments_;
+    std::unique_ptr<IProgrammeRepository> programmes_;
+    std::unique_ptr<ICourseRepository> courses_;
+    std::unique_ptr<ISemesterRepository> semesters_;
+    std::unique_ptr<IOfferingRepository> offerings_;
+    std::unique_ptr<IEnrollmentRepository> enrollments_;
 
     std::unique_ptr<AuthService> auth_;
     std::unique_ptr<PeopleService> people_;
     // [2] Suzie and Favour: your services go here, e.g.
     //     std::unique_ptr<AcademicService> academics_;
+    std::unique_ptr<AcademicService> academics_;
+    std::unique_ptr<RegistrationService> registration_;
 };
 
 } // namespace data
