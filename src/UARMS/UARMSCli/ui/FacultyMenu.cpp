@@ -1,0 +1,42 @@
+#include "FacultyMenu.h"
+
+#include "Console.h"
+
+#include <iostream>
+
+namespace uarms {
+namespace cli {
+
+void FacultyMenu::show() {
+    while (true) {
+        Console::printHeader("Lecturer menu: " + session_.displayName);
+        std::cout << "   1. My profile\n"
+                  << "   2. Update my phone\n"
+                  << "   3. Change my password\n"
+                  // Suzie:  << "   4. My class lists\n"
+                  // Favour: << "   5. Enter grades\n"
+                  << "   0. Log out\n";
+
+        int choice = Console::readInt("Choose: ", 0, 9);
+        switch (choice) {
+        case 0:
+            return;
+        case 1:
+            attempt([this] { showMyProfile(); });
+            break;
+        case 2:
+            attempt([this] { updateMyContact(); });
+            break;
+        case 3:
+            attempt([this] { changeMyPassword(); });
+            break;
+        // Suzie:  case 4: attempt([this] { ... }); break;
+        // Favour: case 5: attempt([this] { ... }); break;
+        default:
+            Console::printError("Not a menu option.");
+        }
+    }
+}
+
+} // namespace cli
+} // namespace uarms
