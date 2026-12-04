@@ -1,0 +1,832 @@
+#pragma once
+// The look of every Atlas UARMS window, in one place.
+// Palette and type follow the GUI prototype: flat colours, Trebuchet MS,
+// rounded buttons, cards and tiles (drawn by us), square text boxes,
+// standard Windows message boxes.
+
+#include "AppServices.h"
+#include "common/Exceptions.h"
+
+#include <string>
+#include <vector>
+
+namespace Ui {
+
+using namespace System;
+using namespace System::Drawing;
+using namespace System::Drawing::Drawing2D;
+using namespace System::Windows::Forms;
+
+// ---- colours ----------------------------------------------------------
+
+inline Color Rgb(int rgb) {
+    return Color::FromArgb((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
+}
+inline Color Bg() { return Rgb(0xEEEEEB); }
+inline Color Surface() { return Rgb(0xF7F7F4); }
+inline Color White() { return Rgb(0xFFFFFF); }
+inline Color Ink() { return Rgb(0x181818); }
+inline Color Muted() { return Rgb(0x6E6E6B); }
+inline Color Line() { return Rgb(0xCECECB); }
+inline Color Line2() { return Rgb(0xE3E3E0); }
+inline Color Soft() { return Rgb(0xDEDEDB); }
+inline Color HoverLine() { return Rgb(0xAAAAAA); }
+inline Color Accent() { return Rgb(0x202020); }
+inline Color Error() { return Rgb(0xA1262F); }
+inline Color Green() { return Rgb(0x3B7A46); }
+inline Color Amber() { return Rgb(0xB7791F); }
+inline Color GreenSoft() { return Rgb(0xDCE7DA); }
+inline Color GreenText() { return Rgb(0x2E5A33); }
+
+// ---- fonts ------------------------------------------------------------
+
+ref class Fonts abstract sealed {
+public:
+    // Sizes in points (the prototype's px x 0.75).
+    static Font ^ Get(float size, FontStyle style) {
+        String ^ key = size.ToString() + "|" + ((int)style).ToString();
+        Font ^ font;
+        if (!cache->TryGetValue(key, font)) {
+            font = gcnew Font("Trebuchet MS", size, style);
+            cache->Add(key, font);
+        }
+        return font;
+    }
+
+private:
+    static Collections::Generic::Dictionary<String ^, Font ^> ^ cache =
+            gcnew Collections::Generic::Dictionary<String ^, Font ^>();
+};
+inline Font ^ F(float size) { return Fonts::Get(size, FontStyle::Regular); }
+inline Font ^ B(float size) {
+    return Fonts::Get(size, FontStyle::Bold);
+}
+
+// ---- text -------------------------------------------------------------
+
+// std::string (UTF-8) <-> System::String
+inline String ^ S(const std::string& text) {
+    if (text.empty()) {
+        return String::Empty;
+    }
+    array<Byte> ^ bytes = gcnew array<Byte>((int)text.size());
+    Runtime::InteropServices::Marshal::Copy(IntPtr((void*)text.data()), bytes, 0, (int)text.size());
+    return System::Text::Encoding::UTF8->GetString(bytes);
+}
+inline std::string N(String ^ text) {
+    if (String::IsNullOrEmpty(text)) {
+        return "";
+    }
+    array<Byte> ^ bytes = System::Text::Encoding::UTF8->GetBytes(text);
+    pin_ptr<Byte> p = &bytes[0];
+    return std::string(reinterpret_cast<const char*>(p), bytes->Length);
+}
+inline String ^ Credits(double value) { return value.ToString("0.0"); }
+inline String ^ OrDash(const std::string& text) {
+    return text.empty() ? "-" : S(text);
+}
+inline String ^ Initials(const std::string& first, const std::string& last) {
+    String ^ a = first.empty() ? "" : S(first)->Substring(0, 1);
+    String ^ b = last.empty() ? "" : S(last)->Substring(0, 1);
+    return (a + b)->ToUpper();
+}
+// "YYYY-MM-DD HH:MM" -> "Today, 07:45" / "Yesterday, 18:31" / "2 Dec, 14:10"
+inline String ^ When(const std::string& when) {
+    DateTime at;
+    if (!DateTime::TryParseExact(S(when), "yyyy-MM-dd HH:mm",
+                                 Globalization::CultureInfo::InvariantCulture,
+                                 Globalization::DateTimeStyles::None, at)) {
+        return S(when);
+    }
+    String ^ time = at.ToString("HH:mm");
+    if (at.Date == DateTime::Today) {
+        return "Today, " + time;
+    }
+    if (at.Date == DateTime::Today.AddDays(-1)) {
+        return "Yesterday, " + time;
+    }
+    return at.ToString("d MMM", Globalization::CultureInfo::InvariantCulture) + ", " + time;
+}
+inline String ^ Greeting() {
+    int hour = DateTime::Now.Hour;
+    return hour < 12 ? "Good morning" : (hour < 17 ? "Good afternoon" : "Good evening");
+}
+
+// ---- grey hint text inside an empty text box ----------------------------
+
+ref class Native abstract sealed {
+public:
+    [Runtime::InteropServices::DllImport(
+        "user32.dll", CharSet = Runtime::InteropServices::CharSet::Unicode)] static IntPtr
+    SendMessage(IntPtr window, int message, IntPtr wParam, String ^ lParam);
+};
+inline void SetCue(TextBox ^ box, String ^ text) {
+    const int EM_SETCUEBANNER = 0x1501;
+    Native::SendMessage(box->Handle, EM_SETCUEBANNER, IntPtr(1), text);
+}
+
+// ---- message boxes (drawn by Windows, so they keep Windows colours) ----
+
+inline void Info(IWin32Window ^ owner, String ^ text) {
+    MessageBox::Show(owner, text, "Atlas UARMS", MessageBoxButtons::OK,
+                     MessageBoxIcon::Information);
+}
+inline void Warn(IWin32Window ^ owner, String ^ text) {
+    MessageBox::Show(owner, text, "Atlas UARMS", MessageBoxButtons::OK, MessageBoxIcon::Warning);
+}
+inline bool Ask(IWin32Window ^ owner, String ^ text) {
+    return MessageBox::Show(owner, text, "Atlas UARMS", MessageBoxButtons::YesNo,
+                            MessageBoxIcon::Question) == DialogResult::Yes;
+}
+
+// Catches our errors around a button's work and shows them in a message
+// box, like the console's attempt(). Use: UI_TRY { ... } UI_CATCH(this)
+#define UI_TRY try
+#define UI_CATCH(owner)                                                                            \
+    catch (const uarms::UarmsException& e) {                                                       \
+        Ui::Warn(owner, Ui::S(e.what()));                                                          \
+    }                                                                                              \
+    catch (const std::exception& e) {                                                              \
+        Ui::Warn(owner, "Unexpected error: " + Ui::S(e.what()));                                   \
+    }                                                                                              \
+    catch (System::Exception ^ e) {                                                          \
+        Ui::Warn(owner, "Unexpected error: " + e->Message);                                        \
+    }
+
+// ---- drawing ------------------------------------------------------------
+
+inline GraphicsPath ^ Rounded(RectangleF r, float radius) {
+    GraphicsPath ^ path = gcnew GraphicsPath();
+    float d = Math::Min(radius * 2, Math::Min(r.Width, r.Height));
+    if (d <= 0) {
+        path->AddRectangle(r);
+        return path;
+    }
+    path->AddArc(r.X, r.Y, d, d, 180, 90);
+    path->AddArc(r.Right - d, r.Y, d, d, 270, 90);
+    path->AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+    path->AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+    path->CloseFigure();
+    return path;
+}
+inline Color ParentBack(Control ^ c) {
+    return c->Parent != nullptr ? c->Parent->BackColor : Bg();
+}
+inline void Dot(Graphics ^ g, Color color, float x, float y, float size) {
+    g->SmoothingMode = SmoothingMode::AntiAlias;
+    SolidBrush brush(color);
+    g->FillEllipse(% brush, x, y, size, size);
+}
+
+// Shrinks a label's font step by step until the text fits, then "...".
+inline void FitText(Label ^ label, int maxWidth) {
+    label->AutoSize = false;
+    label->Width = maxWidth;
+    float size = label->Font->Size;
+    float minimum = Math::Max(8.0f, size * 0.7f);
+    while (TextRenderer::MeasureText(label->Text, label->Font).Width > maxWidth && size > minimum) {
+        size -= 0.5f;
+        label->Font = Fonts::Get(size, label->Font->Style);
+    }
+    label->AutoEllipsis = true;
+    label->Height = TextRenderer::MeasureText("Ag", label->Font).Height + 2;
+}
+
+// ---- controls -----------------------------------------------------------
+
+public
+enum class Kind { Primary, Secondary, Danger, Wide, Small };
+
+// Rounded button. Primary = ink, Secondary = outline, Danger = red outline,
+// Wide = the big Sign in button with an arrow, Small = a compact outline.
+ref class RoundButton : Button {
+public:
+    RoundButton(String ^ text, Kind kind) : kind_(kind) {
+        SetStyle(ControlStyles::UserPaint | ControlStyles::AllPaintingInWmPaint |
+                     ControlStyles::OptimizedDoubleBuffer | ControlStyles::ResizeRedraw,
+                 true);
+        Text = text;
+        FlatStyle = Windows::Forms::FlatStyle::Flat;
+        FlatAppearance->BorderSize = 0;
+        Cursor = Cursors::Hand;
+        Font = kind == Kind::Small ? B(9) : (kind == Kind::Wide ? B(10.5f) : B(9.75f));
+        Height = kind == Kind::Small ? 28 : (kind == Kind::Wide ? 44 : 36);
+        Width = TextRenderer::MeasureText(text, Font).Width + (kind == Kind::Small ? 26 : 38);
+    }
+
+protected:
+    virtual void OnMouseEnter(EventArgs ^ e) override {
+        hover_ = true;
+        Invalidate();
+        Button::OnMouseEnter(e);
+    }
+    virtual void OnMouseLeave(EventArgs ^ e) override {
+        hover_ = false;
+        Invalidate();
+        Button::OnMouseLeave(e);
+    }
+    virtual void OnEnabledChanged(EventArgs ^ e) override {
+        Invalidate();
+        Button::OnEnabledChanged(e);
+    }
+    virtual void OnPaint(PaintEventArgs ^ e) override {
+        Graphics ^ g = e->Graphics;
+        g->Clear(ParentBack(this));
+        g->SmoothingMode = SmoothingMode::AntiAlias;
+        RectangleF r(0.5f, 0.5f, (float)Width - 1.5f, (float)Height - 1.5f);
+        GraphicsPath ^ path = Rounded(r, r.Height / 2);
+        Color text = Ink();
+        bool filled = kind_ == Kind::Primary || kind_ == Kind::Wide;
+        if (filled) {
+            Color fill = !Enabled ? HoverLine() : (hover_ ? Rgb(0x3A3A3A) : Accent());
+            SolidBrush brush(fill);
+            g->FillPath(% brush, path);
+            text = White();
+        } else {
+            Color border = kind_ == Kind::Danger ? Rgb(0xE2C3C5) : (hover_ ? HoverLine() : Line());
+            if (hover_ && Enabled) {
+                SolidBrush brush(kind_ == Kind::Danger ? Rgb(0xFBF1F1) : White());
+                g->FillPath(% brush, path);
+            }
+            Pen pen(border);
+            g->DrawPath(% pen, path);
+            text = kind_ == Kind::Danger ? Error() : Ink();
+            if (!Enabled) {
+                text = HoverLine();
+            }
+        }
+        if (Focused && ShowFocusCues) {
+            Pen focus(filled ? White() : HoverLine());
+            focus.DashStyle = DashStyle::Dot;
+            g->DrawPath(% focus, Rounded(RectangleF(3, 3, (float)Width - 7, (float)Height - 7),
+                                         ((float)Height - 7) / 2));
+        }
+        if (kind_ == Kind::Wide) {
+            Rectangle inner(20, 0, Width - 40, Height);
+            TextRenderer::DrawText(g, Text, Font, inner, text,
+                                   TextFormatFlags::Left | TextFormatFlags::VerticalCenter);
+            TextRenderer::DrawText(g, gcnew String(L"\x2192"), Font, inner, text,
+                                   TextFormatFlags::Right | TextFormatFlags::VerticalCenter);
+        } else {
+            TextRenderer::DrawText(g, Text, Font, ClientRectangle, text,
+                                   TextFormatFlags::HorizontalCenter |
+                                       TextFormatFlags::VerticalCenter);
+        }
+    }
+
+private:
+    Kind kind_;
+    bool hover_ = false;
+};
+
+// A link-style button ("Quit", "Change your password").
+ref class LinkButton : Label {
+public:
+    LinkButton(String ^ text) {
+        Text = text;
+        Font = Fonts::Get(9.75f, FontStyle::Bold | FontStyle::Underline);
+        ForeColor = Rgb(0x555555);
+        AutoSize = true;
+        Cursor = Cursors::Hand;
+    }
+};
+
+// Rounded panel with a border: cards, panels, the grid frame.
+ref class Card : Panel {
+public:
+    Card() : fill_(Surface()), border_(Line()), radius_(14) { Init(); }
+    Card(Color fill, Color border, int radius) : fill_(fill), border_(border), radius_(radius) {
+        Init();
+    }
+    void Init() {
+        SetStyle(ControlStyles::AllPaintingInWmPaint | ControlStyles::OptimizedDoubleBuffer |
+                     ControlStyles::ResizeRedraw | ControlStyles::UserPaint,
+                 true);
+        BackColor = fill_;
+    }
+    property Color Fill {
+        Color get() { return fill_; }
+        void set(Color value) {
+            fill_ = value;
+            BackColor = value;
+            Invalidate();
+        }
+    }
+    property Color Border {
+        Color get() { return border_; }
+        void set(Color value) {
+            border_ = value;
+            Invalidate();
+        }
+    }
+
+protected:
+    virtual void OnPaintBackground(PaintEventArgs ^ e) override {
+        Graphics ^ g = e->Graphics;
+        g->Clear(ParentBack(this));
+        g->SmoothingMode = SmoothingMode::AntiAlias;
+        RectangleF r(0.5f, 0.5f, (float)Width - 1.5f, (float)Height - 1.5f);
+        GraphicsPath ^ path = Rounded(r, (float)radius_);
+        SolidBrush brush(fill_);
+        g->FillPath(% brush, path);
+        Pen pen(border_);
+        g->DrawPath(% pen, path);
+    }
+
+private:
+    Color fill_;
+    Color border_;
+    int radius_;
+};
+
+// A clickable tile: title, a muted line, and an optional "Soon" chip.
+// Stat style: a small heading, a big number and a muted line.
+ref class Tile : Control {
+public:
+    Tile(String ^ title, String ^ sub, bool soon)
+        : title_(title), sub_(sub), soon_(soon) {
+        SetStyle(ControlStyles::AllPaintingInWmPaint | ControlStyles::OptimizedDoubleBuffer |
+                     ControlStyles::ResizeRedraw | ControlStyles::UserPaint |
+                     ControlStyles::Selectable,
+                 true);
+        Cursor = Cursors::Hand;
+        TabStop = true;
+    }
+    // A summary number: kicker over a big number.
+    static Tile ^ Stat(String ^ kicker, String ^ number, String ^ sub) {
+        Tile ^ t = gcnew Tile(kicker, sub, false);
+        t->number_ = number;
+        return t;
+    }
+    property String ^ Number {
+        void set(String ^ value) {
+            number_ = value;
+            Invalidate();
+        }
+    }
+
+protected:
+    virtual void OnMouseEnter(EventArgs ^ e) override {
+        hover_ = true;
+        Invalidate();
+        Control::OnMouseEnter(e);
+    }
+    virtual void OnMouseLeave(EventArgs ^ e) override {
+        hover_ = false;
+        Invalidate();
+        Control::OnMouseLeave(e);
+    }
+    virtual void OnKeyDown(KeyEventArgs ^ e) override {
+        if (e->KeyCode == Keys::Enter || e->KeyCode == Keys::Space) {
+            OnClick(EventArgs::Empty);
+        }
+        Control::OnKeyDown(e);
+    }
+    virtual void OnGotFocus(EventArgs ^ e) override {
+        Invalidate();
+        Control::OnGotFocus(e);
+    }
+    virtual void OnLostFocus(EventArgs ^ e) override {
+        Invalidate();
+        Control::OnLostFocus(e);
+    }
+    virtual void OnPaint(PaintEventArgs ^ e) override {
+        Graphics ^ g = e->Graphics;
+        g->Clear(ParentBack(this));
+        g->SmoothingMode = SmoothingMode::AntiAlias;
+        RectangleF r(0.5f, 0.5f, (float)Width - 1.5f, (float)Height - 1.5f);
+        GraphicsPath ^ path = Rounded(r, 14);
+        bool lit = hover_ || (Focused && ShowFocusCues);
+        SolidBrush fill(lit ? White() : Surface());
+        g->FillPath(% fill, path);
+        Pen pen(lit ? HoverLine() : Line());
+        g->DrawPath(% pen, path);
+
+        int right = soon_ ? Width - 60 : Width - 14;
+        if (number_ != nullptr) {
+            TextRenderer::DrawText(g, title_->ToUpper(), B(8.25f), Point(16, 12), Muted());
+            Drawing::Font ^ big = number_->Length > 9 ? B(15) : B(21);
+            TextRenderer::DrawText(g, number_, big, Point(14, 28), Ink());
+            TextRenderer::DrawText(g, sub_, F(9), Rectangle(16, Height - 26, Width - 28, 18),
+                                   Muted(), TextFormatFlags::EndEllipsis);
+        } else {
+            TextRenderer::DrawText(g, title_, B(10.5f), Rectangle(14, 11, right - 14, 22), Ink(),
+                                   TextFormatFlags::EndEllipsis);
+            TextRenderer::DrawText(g, sub_, F(9), Rectangle(14, 33, Width - 28, 18), Muted(),
+                                   TextFormatFlags::EndEllipsis);
+        }
+        if (soon_) {
+            Rectangle chip(Width - 54, 10, 44, 18);
+            SolidBrush chipFill(Soft());
+            g->FillPath(% chipFill, Rounded(RectangleF((float)chip.X, (float)chip.Y,
+                                                       (float)chip.Width, (float)chip.Height),
+                                            9));
+            TextRenderer::DrawText(g, "Soon", B(7.9f), chip, Muted(),
+                                   TextFormatFlags::HorizontalCenter |
+                                       TextFormatFlags::VerticalCenter);
+        }
+    }
+
+private:
+    String ^ title_;
+    String ^ sub_;
+    String ^ number_;
+    bool soon_;
+    bool hover_ = false;
+};
+
+// A small pill: "Soon", "00012030", "Active".
+ref class Chip : Control {
+public:
+    Chip(String ^ text, Color fill, Color fore) : fill_(fill) {
+        SetStyle(ControlStyles::AllPaintingInWmPaint | ControlStyles::OptimizedDoubleBuffer |
+                     ControlStyles::UserPaint,
+                 true);
+        Text = text;
+        ForeColor = fore;
+        Font = B(8.6f);
+        Size = Drawing::Size(TextRenderer::MeasureText(text, Font).Width + 16, 20);
+    }
+
+protected:
+    virtual void OnPaint(PaintEventArgs ^ e) override {
+        Graphics ^ g = e->Graphics;
+        g->Clear(ParentBack(this));
+        g->SmoothingMode = SmoothingMode::AntiAlias;
+        SolidBrush brush(fill_);
+        g->FillPath(% brush, Rounded(RectangleF(0, 0, (float)Width - 1, (float)Height - 1), 10));
+        TextRenderer::DrawText(g, Text, Font, ClientRectangle, ForeColor,
+                               TextFormatFlags::HorizontalCenter | TextFormatFlags::VerticalCenter);
+    }
+
+private:
+    Color fill_;
+};
+
+// One line of a dashboard feed: a dot, the text, and when.
+ref class FeedItem {
+public:
+    FeedItem(Color dot, String ^ text, String ^ when)
+        : Dot(dot), Text(text), When(when) {}
+    Color Dot;
+    String ^ Text;
+    String ^ When;
+};
+
+// The dotted timeline used for Latest activity and Your recent sign-ins.
+ref class Feed : Control {
+public:
+    Feed() {
+        SetStyle(ControlStyles::AllPaintingInWmPaint | ControlStyles::OptimizedDoubleBuffer |
+                     ControlStyles::ResizeRedraw | ControlStyles::UserPaint,
+                 true);
+        items_ = gcnew Collections::Generic::List<FeedItem ^>();
+        Height = 24;
+    }
+    void Add(Color dot, String ^ text, String ^ when) {
+        items_->Add(gcnew FeedItem(dot, text, when));
+        Height = Math::Max(24, items_->Count * 40);
+        Invalidate();
+    }
+    property int Count {
+        int get() { return items_->Count; }
+    }
+
+protected:
+    virtual void OnPaint(PaintEventArgs ^ e) override {
+        Graphics ^ g = e->Graphics;
+        g->Clear(ParentBack(this));
+        if (items_->Count == 0) {
+            TextRenderer::DrawText(g, "Nothing yet.", F(9.4f), Point(0, 2), Muted());
+            return;
+        }
+        Pen line(Line());
+        g->DrawLine(% line, 4, 4, 4, Height - 4);
+        int y = 0;
+        for each (FeedItem ^ item in items_) {
+            Ui::Dot(g, item->Dot, 0, (float)y + 5, 9);
+            TextRenderer::DrawText(g, item->Text, F(9.4f), Rectangle(18, y, Width - 18, 18), Ink(),
+                                   TextFormatFlags::EndEllipsis);
+            TextRenderer::DrawText(g, item->When, F(8.6f), Point(18, y + 18), Muted());
+            y += 40;
+        }
+    }
+
+private:
+    Collections::Generic::List<FeedItem ^> ^ items_;
+};
+
+// Round avatar with initials.
+ref class Avatar : Control {
+public:
+    Avatar(String ^ initials) {
+        SetStyle(ControlStyles::AllPaintingInWmPaint | ControlStyles::OptimizedDoubleBuffer |
+                     ControlStyles::UserPaint,
+                 true);
+        Text = initials;
+        Size = Drawing::Size(56, 56);
+    }
+
+protected:
+    virtual void OnPaint(PaintEventArgs ^ e) override {
+        Graphics ^ g = e->Graphics;
+        g->Clear(ParentBack(this));
+        g->SmoothingMode = SmoothingMode::AntiAlias;
+        SolidBrush brush(Accent());
+        g->FillEllipse(% brush, 0, 0, Width - 1, Height - 1);
+        TextRenderer::DrawText(g, Text, B(15), ClientRectangle, White(),
+                               TextFormatFlags::HorizontalCenter | TextFormatFlags::VerticalCenter);
+    }
+};
+
+// The three dots under a new-password box: 8+ characters, letter and
+// number, boxes match. They fill in as you type.
+ref class PasswordRules : Control {
+public:
+    PasswordRules(TextBox ^ first, TextBox ^ second) : first_(first), second_(second) {
+        SetStyle(ControlStyles::AllPaintingInWmPaint | ControlStyles::OptimizedDoubleBuffer |
+                     ControlStyles::UserPaint,
+                 true);
+        Size = Drawing::Size(400, 20);
+        first->TextChanged += gcnew EventHandler(this, &PasswordRules::Changed);
+        second->TextChanged += gcnew EventHandler(this, &PasswordRules::Changed);
+    }
+    bool LongEnough() { return first_->Text->Length >= 8; }
+    bool Mixed() {
+        bool letter = false, digit = false;
+        for each (Char c in first_->Text) {
+            letter = letter || Char::IsLetter(c);
+            digit = digit || Char::IsDigit(c);
+        }
+        return letter && digit;
+    }
+    bool Same() { return first_->Text->Length > 0 && first_->Text == second_->Text; }
+    // The message to show, or nullptr when the passwords are fine.
+    String ^ Problem() {
+        if (!LongEnough() || !Mixed()) {
+            return "A password needs at least 8 characters, with a letter and a number.";
+        }
+        if (!Same()) {
+            return "The two new passwords are different.";
+        }
+        return nullptr;
+    }
+
+protected:
+    virtual void OnPaint(PaintEventArgs ^ e) override {
+        Graphics ^ g = e->Graphics;
+        g->Clear(ParentBack(this));
+        int x = DrawRule(g, 0, "8+ characters", LongEnough());
+        x = DrawRule(g, x + 18, "letter and number", Mixed());
+        DrawRule(g, x + 18, "boxes match", Same());
+    }
+
+private:
+    int DrawRule(Graphics ^ g, int x, String ^ text, bool ok) {
+        g->SmoothingMode = SmoothingMode::AntiAlias;
+        if (ok) {
+            Ui::Dot(g, Accent(), (float)x, 5, 9);
+        } else {
+            Pen pen(HoverLine(), 1.5f);
+            g->DrawEllipse(% pen, (float)x + 0.75f, 5.75f, 7.5f, 7.5f);
+        }
+        TextRenderer::DrawText(g, text, F(9), Point(x + 14, 1), ok ? Ink() : Muted());
+        return x + 14 + TextRenderer::MeasureText(text, F(9)).Width;
+    }
+    void Changed(Object ^, EventArgs ^) { Invalidate(); }
+
+    TextBox ^ first_;
+    TextBox ^ second_;
+};
+
+// ---- building screens -----------------------------------------------------
+
+// Places controls top to bottom in a column, the way every screen in the
+// prototype is laid out.
+ref class Column {
+public:
+    Column(Control ^ parent, int x, int y, int width)
+        : parent_(parent), X(x), Y(y), Width(width) {}
+
+    int X;
+    int Y;
+    int Width;
+
+    Label ^ Kicker(String ^ text) { return Text(text->ToUpper(), B(8.25f), Muted(), 18); }
+    Label ^ Title(String ^ text) {
+        Label ^ l = Text(text, B(19.5f), Ink(), 38);
+        FitText(l, Width);
+        return l;
+    }
+    Label ^ SmallTitle(String ^ text) {
+        Label ^ l = Text(text, B(16.5f), Ink(), 32);
+        FitText(l, Width);
+        return l;
+    }
+    Label ^ Lead(String ^ text) {
+        Label ^ l = gcnew Label();
+        l->Text = text;
+        l->Font = F(9.75f);
+        l->ForeColor = Muted();
+        l->Location = Point(X, Y);
+        l->MaximumSize = Size(Width, 0);
+        l->AutoSize = true;
+        parent_->Controls->Add(l);
+        Y += l->PreferredHeight + 6;
+        return l;
+    }
+    Label ^ Text(String ^ text, Font ^ font, Color colour, int advance) {
+        Label ^ l = gcnew Label();
+        l->Text = text;
+        l->Font = font;
+        l->ForeColor = colour;
+        l->AutoSize = true;
+        l->Location = Point(X, Y);
+        parent_->Controls->Add(l);
+        Y += advance;
+        return l;
+    }
+    Label ^ FieldLabel(String ^ text, String ^ hint, int x) {
+        Label ^ l = gcnew Label();
+        l->Text = text + (hint != nullptr ? " " + hint : "");
+        l->Font = B(9);
+        l->AutoSize = true;
+        l->Location = Point(x, Y + 10);
+        parent_->Controls->Add(l);
+        return l;
+    }
+    // A label above a text box. width 0 = the whole column.
+    TextBox ^ Field(String ^ label, String ^ value) {
+        return FieldAt(label, nullptr, value, X, Width, true);
+    }
+    TextBox ^ FieldAt(String ^ label, String ^ hint, String ^ value, int x, int width,
+            bool advance) {
+        FieldLabel(label, hint, x);
+        TextBox ^ box = gcnew TextBox();
+        box->BorderStyle = BorderStyle::FixedSingle;
+        box->Font = F(10);
+        box->Location = Point(x, Y + 30);
+        box->Width = width;
+        box->Text = value;
+        parent_->Controls->Add(box);
+        if (advance) {
+            Y += 30 + box->Height + 2;
+        }
+        return box;
+    }
+    ComboBox ^ ChoiceAt(String ^ label, String ^ hint, array<String ^> ^ options, int x,
+             int width, bool advance) {
+        FieldLabel(label, hint, x);
+        ComboBox ^ box = gcnew ComboBox();
+        box->DropDownStyle = ComboBoxStyle::DropDownList;
+        box->FlatStyle = FlatStyle::Flat;
+        box->Font = F(10);
+        box->Location = Point(x, Y + 30);
+        box->Width = width;
+        if (options != nullptr) {
+            box->Items->AddRange(options);
+            if (options->Length > 0) {
+                box->SelectedIndex = 0;
+            }
+        }
+        parent_->Controls->Add(box);
+        if (advance) {
+            Y += 30 + box->Height + 2;
+        }
+        return box;
+    }
+    // The red error line under a form.
+    Label ^ ErrorLine() {
+        Label ^ l = gcnew Label();
+        l->Font = B(9.4f);
+        l->ForeColor = Error();
+        l->Location = Point(X, Y + 10);
+        l->Size = Size(Width, 36);
+        parent_->Controls->Add(l);
+        Y += 46;
+        return l;
+    }
+    void Gap(int pixels) { Y += pixels; }
+
+private:
+    Control ^ parent_;
+};
+
+// Same look for every table: a borderless grid inside a rounded frame.
+inline DataGridView ^ MakeGrid() {
+    DataGridView ^ grid = gcnew DataGridView();
+    grid->BackgroundColor = White();
+    grid->BorderStyle = BorderStyle::None;
+    grid->CellBorderStyle = DataGridViewCellBorderStyle::SingleHorizontal;
+    grid->GridColor = Line2();
+    grid->EnableHeadersVisualStyles = false;
+    grid->ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle::None;
+    grid->ColumnHeadersDefaultCellStyle->BackColor = Surface();
+    grid->ColumnHeadersDefaultCellStyle->ForeColor = Muted();
+    grid->ColumnHeadersDefaultCellStyle->SelectionBackColor = Surface();
+    grid->ColumnHeadersDefaultCellStyle->Font = B(9.4f);
+    grid->ColumnHeadersDefaultCellStyle->Padding = Padding(6, 0, 0, 0);
+    grid->ColumnHeadersHeight = 36;
+    grid->ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode::DisableResizing;
+    grid->DefaultCellStyle->Font = F(9.75f);
+    grid->DefaultCellStyle->ForeColor = Ink();
+    grid->DefaultCellStyle->SelectionBackColor = Soft();
+    grid->DefaultCellStyle->SelectionForeColor = Ink();
+    grid->DefaultCellStyle->Padding = Padding(6, 0, 0, 0);
+    grid->RowTemplate->Height = 34;
+    grid->RowHeadersVisible = false;
+    grid->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
+    grid->MultiSelect = false;
+    grid->ReadOnly = true;
+    grid->AllowUserToAddRows = false;
+    grid->AllowUserToDeleteRows = false;
+    grid->AllowUserToResizeRows = false;
+    grid->AllowUserToOrderColumns = false;
+    grid->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
+    grid->ShowCellToolTips = true;
+    grid->StandardTab = true;
+    return grid;
+}
+inline void Columns(DataGridView ^ grid, array<String ^> ^ names,
+                    array<int> ^ weights) {
+    grid->Columns->Clear();
+    for (int i = 0; i < names->Length; ++i) {
+        DataGridViewTextBoxColumn ^ c = gcnew DataGridViewTextBoxColumn();
+        c->HeaderText = names[i];
+        c->FillWeight = (float)weights[i];
+        c->SortMode = DataGridViewColumnSortMode::NotSortable;
+        grid->Columns->Add(c);
+    }
+}
+// Puts a grid in a rounded white frame and returns the frame.
+inline Card ^ Framed(DataGridView ^ grid) {
+    Card ^ frame = gcnew Card(White(), Line(), 14);
+    frame->Padding = Padding(1, 6, 1, 6);
+    grid->Dock = DockStyle::Fill;
+    frame->Controls->Add(grid);
+    return frame;
+}
+// Greys out the muted cells of a row (usernames, "No login", deactivated).
+inline void MuteCell(DataGridViewRow ^ row, int column) {
+    row->Cells[column]->Style->ForeColor = Muted();
+}
+
+// ---- the base of every window -------------------------------------------
+
+// Holds the services and the logged-in session, and sets the common look.
+ref class AppForm : Form {
+public:
+    AppForm(uarms::data::AppServices* app, uarms::Session* session, String ^ title, int width,
+            int height, bool mainWindow)
+        : app_(app), session_(session) {
+        Text = title;
+        ClientSize = Drawing::Size(width, height);
+        BackColor = Bg();
+        ForeColor = Ink();
+        Font = F(9.75f);
+        KeyPreview = true;
+        if (mainWindow) {
+            StartPosition = FormStartPosition::CenterScreen;
+            FormBorderStyle = Windows::Forms::FormBorderStyle::Sizable;
+            MinimumSize = Drawing::Size(width * 3 / 4, height * 3 / 4);
+        } else {
+            StartPosition = FormStartPosition::CenterParent;
+            FormBorderStyle = Windows::Forms::FormBorderStyle::FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+        }
+    }
+
+protected:
+    // Esc closes a dialog, like the prototype.
+    virtual void OnKeyDown(KeyEventArgs ^ e) override {
+        if (e->KeyCode == Keys::Escape &&
+            FormBorderStyle == Windows::Forms::FormBorderStyle::FixedDialog) {
+            DialogResult = Windows::Forms::DialogResult::Cancel;
+            Close();
+            return;
+        }
+        Form::OnKeyDown(e);
+    }
+
+    // The button row at the bottom right of a dialog. Returns the x where
+    // the next button to the left should end.
+    int BarRight() { return ClientSize.Width - 30; }
+    RoundButton ^ BarButton(String ^ text, Kind kind, int % right, EventHandler ^ click) {
+        RoundButton ^ b = gcnew RoundButton(text, kind);
+        b->Location = Point(right - b->Width, ClientSize.Height - 20 - b->Height);
+        b->Anchor = AnchorStyles::Bottom | AnchorStyles::Right;
+        if (click != nullptr) {
+            b->Click += click;
+        }
+        Controls->Add(b);
+        right -= b->Width + 8;
+        return b;
+    }
+
+    uarms::data::AppServices* app_;
+    uarms::Session* session_;
+};
+
+} // namespace Ui

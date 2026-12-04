@@ -288,6 +288,21 @@ void PeopleService::deactivatePerson(const Session& session, int personId) {
     audit_.record(session.accountId, "DEACTIVATE", "person", personId, "");
 }
 
+LoginInfo PeopleService::loginInfo(const Session& session, int personId) {
+    AccessControl::require(session, Permission::ManageAccounts);
+    LoginInfo info;
+    std::optional<UserAccount> account = accounts_.findByPersonId(personId);
+    if (!account) {
+        return info;
+    }
+    info.hasLogin = true;
+    info.accountId = account->accountId();
+    info.locked = account->isLocked(nowSeconds());
+    info.mustChangePassword = account->mustChangePassword();
+    info.active = account->isActive();
+    return info;
+}
+
 void PeopleService::fillDefaults(Person& person) {
     person.setFirstName(validation::trim(person.firstName()));
     person.setMiddleName(validation::trim(person.middleName()));

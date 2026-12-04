@@ -9,6 +9,7 @@
 #include "academics/RegistrationService.h"
 #include "db/Config.h"
 #include "db/Database.h"
+#include "people/ActivityService.h"
 #include "people/AuthService.h"
 #include "people/PeopleService.h"
 
@@ -27,6 +28,7 @@ class AppServices {
 
     AuthService& auth() { return *auth_; }
     PeopleService& people() { return *people_; }
+    ActivityService& activity() { return *activity_; }
     Database& database() { return db_; }
 
     // [1] Suzie
@@ -48,6 +50,7 @@ class AppServices {
     std::unique_ptr<IUserAccountRepository> accounts_;
     std::unique_ptr<IPasswordHasher> hasher_;
     std::unique_ptr<IAuditLog> audit_;
+    std::unique_ptr<IAuditReader> auditReader_;
     // [2] Suzie and Favour: your repositories go here, e.g.
     //     std::unique_ptr<ICourseRepository> courses_;
     std::unique_ptr<IDepartmentRepository> departments_;
@@ -59,6 +62,7 @@ class AppServices {
 
     std::unique_ptr<AuthService> auth_;
     std::unique_ptr<PeopleService> people_;
+    std::unique_ptr<ActivityService> activity_;
     // [2] Suzie and Favour: your services go here, e.g.
     //     std::unique_ptr<AcademicService> academics_;
     std::unique_ptr<AcademicService> academics_;

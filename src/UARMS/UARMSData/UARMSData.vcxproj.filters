@@ -72,6 +72,9 @@
     <ClInclude Include="academics\MySqlSemesterRepository.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="people\MySqlAuditReader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="db\DriverInfo.cpp">
@@ -126,6 +129,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="academics\MySqlSemesterRepository.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="people\MySqlAuditReader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

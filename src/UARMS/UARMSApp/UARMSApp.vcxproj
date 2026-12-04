@@ -111,10 +111,19 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)UARMSCore;$(SolutionDir)UARMSData;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalDependencies />
+      <AdditionalDependencies>mysqlcppconn.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\libs\mysql-connector-cpp\lib64\vs14;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
+      <CLRThreadAttribute>STAThreadingAttribute</CLRThreadAttribute>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /y /d "C:\libs\mysql-connector-cpp\lib64\*.dll" "$(OutDir)"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Manifest>
@@ -126,9 +135,22 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
-      <AdditionalDependencies />
+      <AdditionalDependencies>mysqlcppconn.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\libs\mysql-connector-cpp\lib64\vs14;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
+      <CLRThreadAttribute>STAThreadingAttribute</CLRThreadAttribute>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /y /d "C:\libs\mysql-connector-cpp\lib64\*.dll" "$(OutDir)"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\UARMSCore\UARMSCore.vcxproj">
       <Project>{d5bbbb86-7935-4fae-acc5-20b3154f9b9a}</Project>
@@ -139,6 +161,23 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="forms\Dashboards.h" />
+    <ClInclude Include="forms\academics\CatalogueForms.h" />
+    <ClInclude Include="forms\academics\OfferingForms.h" />
+    <ClInclude Include="forms\common\ChangePasswordForm.h" />
+    <ClInclude Include="forms\common\CrudFormBase.h" />
+    <ClInclude Include="forms\common\FirstRunForm.h" />
+    <ClInclude Include="forms\common\InputDialog.h" />
+    <ClInclude Include="forms\common\LoginForm.h" />
+    <ClInclude Include="forms\common\Ui.h" />
+    <ClInclude Include="forms\people\AccountsForm.h" />
+    <ClInclude Include="forms\people\CreatedForm.h" />
+    <ClInclude Include="forms\people\ProfileForm.h" />
+    <ClInclude Include="forms\people\StaffForm.h" />
+    <ClInclude Include="forms\people\StudentEditor.h" />
+    <ClInclude Include="forms\people\StudentsForm.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -78,6 +78,9 @@
     <ClCompile Include="people\Username.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="people\ActivityService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="academics\AcademicService.h">
@@ -189,6 +192,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="people\Username.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="people\ActivityService.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="people\IAuditReader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

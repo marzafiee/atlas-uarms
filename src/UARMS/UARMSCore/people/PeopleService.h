@@ -35,6 +35,15 @@ struct ContactDetails {
     std::string personalEmail;
 };
 
+// A person's login, for the Accounts screen and the admin dashboard.
+struct LoginInfo {
+    bool hasLogin = false;
+    int accountId = 0;
+    bool locked = false;             // locked after 5 wrong passwords
+    bool mustChangePassword = false; // still on a temporary password
+    bool active = true;              // the account is switched on
+};
+
 class PeopleService {
   public:
     PeopleService(IStudentRepository& students, IFacultyRepository& faculty,
@@ -86,6 +95,9 @@ class PeopleService {
     std::vector<AdminStaff> searchAdminStaff(const Session& session,
                                              const std::string& text,
                                              int limit = 20, int offset = 0);
+
+    // Admin only. Whether the person has a login and its state.
+    LoginInfo loginInfo(const Session& session, int personId);
 
     void updateStudent(const Session& session, const Student& student);
     void updateFaculty(const Session& session, const Faculty& faculty);

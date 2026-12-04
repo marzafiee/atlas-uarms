@@ -170,6 +170,7 @@
     <ClInclude Include="people\Argon2PasswordHasher.h" />
     <ClInclude Include="people\MySqlAdminStaffRepository.h" />
     <ClInclude Include="people\MySqlAuditLog.h" />
+    <ClInclude Include="people\MySqlAuditReader.h" />
     <ClInclude Include="people\MySqlFacultyRepository.h" />
     <ClInclude Include="people\MySqlStudentRepository.h" />
     <ClInclude Include="people\MySqlUserAccountRepository.h" />
@@ -190,6 +191,7 @@
     <ClCompile Include="people\Argon2PasswordHasher.cpp" />
     <ClCompile Include="people\MySqlAdminStaffRepository.cpp" />
     <ClCompile Include="people\MySqlAuditLog.cpp" />
+    <ClCompile Include="people\MySqlAuditReader.cpp" />
     <ClCompile Include="people\MySqlFacultyRepository.cpp" />
     <ClCompile Include="people\MySqlStudentRepository.cpp" />
     <ClCompile Include="people\MySqlUserAccountRepository.cpp" />
