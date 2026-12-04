@@ -1,5 +1,6 @@
 #include "Semester.h"
-#include "AcademicsValidation.h"
+#include "../common/Exceptions.h"
+#include "../common/Validation.h"
 
 namespace uarms {
 
@@ -15,15 +16,15 @@ bool Semester::contains(const std::string& date) const {
 }
 
 void Semester::validate() const {
-    academics_detail::requireText(name_, "Semester name", 40);
-    if (!academics_detail::isIsoDate(startDate_)) {
-        throw std::invalid_argument("Semester start date must be YYYY-MM-DD");
+    validation::required(name_, "Semester name", 40);
+    if (!validation::isDate(startDate_)) {
+        throw ValidationError("Semester start date must be a real date YYYY-MM-DD.");
     }
-    if (!academics_detail::isIsoDate(endDate_)) {
-        throw std::invalid_argument("Semester end date must be YYYY-MM-DD");
+    if (!validation::isDate(endDate_)) {
+        throw ValidationError("Semester end date must be a real date YYYY-MM-DD.");
     }
     if (endDate_ <= startDate_) {
-        throw std::invalid_argument("Semester end date must be after the start date");
+        throw ValidationError("Semester end date must be after the start date.");
     }
 }
 

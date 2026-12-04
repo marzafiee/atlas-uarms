@@ -8,7 +8,7 @@ enum class EnrollmentStatus { Enrolled, Dropped };
 
 // "ENROLLED" / "DROPPED", as stored in MySQL.
 std::string toString(EnrollmentStatus status);
-// Throws std::invalid_argument for any other text.
+// Throws ValidationError for any other text.
 EnrollmentStatus enrollmentStatusFromString(const std::string& text);
 
 // One student registered in one course offering. Dropping keeps the row
@@ -35,14 +35,14 @@ public:
     void setEnrolledAt(std::string when) { enrolledAt_ = std::move(when); }
 
     bool isEnrolled() const { return status_ == EnrollmentStatus::Enrolled; }
-    // Throws std::logic_error if already dropped.
+    // Throws ValidationError if already dropped.
     void drop();
     // For a student who dropped and registers again (the row is reused,
     // because a student can only have one row per offering).
-    // Throws std::logic_error if already enrolled.
+    // Throws ValidationError if already enrolled.
     void reEnroll();
 
-    // Throws std::invalid_argument if a field breaks a table rule.
+    // Throws ValidationError if a field breaks a table rule.
     void validate() const;
 
 private:

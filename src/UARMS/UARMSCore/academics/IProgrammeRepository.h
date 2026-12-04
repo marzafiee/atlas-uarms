@@ -17,8 +17,8 @@ public:
     virtual std::optional<Programme> findByCode(const std::string& code) = 0;
     virtual std::vector<Programme> findAll(bool activeOnly = true) = 0;
     virtual std::vector<Programme> forDepartment(int departmentId) = 0;
-    // Returns the new programme_id.
-    virtual int add(const Programme& programme) = 0;
+    // Saves a new row and fills in its id (programme_id). Returns the id.
+    virtual int add(Programme& programme) = 0;
     virtual void update(const Programme& programme) = 0;
 };
 

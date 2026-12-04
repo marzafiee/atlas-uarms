@@ -1,5 +1,6 @@
 #include "Enrollment.h"
-#include "AcademicsValidation.h"
+#include "../common/Exceptions.h"
+#include "../common/Validation.h"
 
 namespace uarms {
 
@@ -14,7 +15,7 @@ EnrollmentStatus enrollmentStatusFromString(const std::string& text) {
     if (text == "DROPPED") {
         return EnrollmentStatus::Dropped;
     }
-    throw std::invalid_argument("Unknown enrollment status: " + text);
+    throw ValidationError("Unknown enrollment status: " + text);
 }
 
 Enrollment::Enrollment(int enrollmentId, int studentId, int offeringId, EnrollmentStatus status,
@@ -24,21 +25,25 @@ Enrollment::Enrollment(int enrollmentId, int studentId, int offeringId, Enrollme
 
 void Enrollment::drop() {
     if (!isEnrolled()) {
-        throw std::logic_error("This course has already been dropped");
+        throw ValidationError("This course has already been dropped.");
     }
     status_ = EnrollmentStatus::Dropped;
 }
 
 void Enrollment::reEnroll() {
     if (isEnrolled()) {
-        throw std::logic_error("Already registered for this course");
+        throw ValidationError("Already registered for this course.");
     }
     status_ = EnrollmentStatus::Enrolled;
 }
 
 void Enrollment::validate() const {
-    academics_detail::requireId(studentId_, "Enrollment student");
-    academics_detail::requireId(offeringId_, "Enrollment offering");
+    if (studentId_ <= 0) {
+        throw ValidationError("Enrollment student is required.");
+    }
+    if (offeringId_ <= 0) {
+        throw ValidationError("Enrollment offering is required.");
+    }
 }
 
 } // namespace uarms

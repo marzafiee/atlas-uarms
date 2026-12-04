@@ -33,7 +33,7 @@ public:
     void setCreditsRequired(double credits) { creditsRequired_ = credits; }
     void setActive(bool active) { isActive_ = active; }
 
-    // Throws std::invalid_argument if a field breaks a table rule.
+    // Throws ValidationError if a field breaks a table rule.
     void validate() const;
 
 private:

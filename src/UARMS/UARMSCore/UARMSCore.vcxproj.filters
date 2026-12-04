@@ -15,6 +15,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="academics\AcademicService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="academics\Course.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -31,6 +34,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="academics\RegistrationRules.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="academics\RegistrationService.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="academics\Semester.cpp">
@@ -74,7 +80,7 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="academics\AcademicsValidation.h">
+    <ClInclude Include="academics\AcademicService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="academics\Course.h">
@@ -111,6 +117,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="academics\RegistrationRules.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="academics\RegistrationService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="academics\Semester.h">

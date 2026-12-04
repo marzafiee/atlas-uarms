@@ -21,8 +21,8 @@ public:
     virtual std::vector<Enrollment> forOffering(int offeringId) = 0;
     // Number of ENROLLED rows, for CourseOffering::isFull().
     virtual int countFor(int offeringId) = 0;
-    // Returns the new enrollment_id.
-    virtual int add(const Enrollment& enrollment) = 0;
+    // Saves a new row and fills in its id (enrollment_id). Returns the id.
+    virtual int add(Enrollment& enrollment) = 0;
     // Used for drop() and reEnroll(): saves the new status.
     virtual void update(const Enrollment& enrollment) = 0;
 };

@@ -1,5 +1,6 @@
 #include "CourseOffering.h"
-#include "AcademicsValidation.h"
+#include "../common/Exceptions.h"
+#include "../common/Validation.h"
 
 namespace uarms {
 
@@ -9,18 +10,24 @@ CourseOffering::CourseOffering(int offeringId, int courseId, int semesterId, int
       lecturerId_(lecturerId), capacity_(capacity), isActive_(isActive) {}
 
 void CourseOffering::assignLecturer(int lecturerId) {
-    academics_detail::requireId(lecturerId, "Lecturer");
+    if (lecturerId <= 0) {
+        throw ValidationError("Lecturer is required.");
+    }
     lecturerId_ = lecturerId;
 }
 
 void CourseOffering::validate() const {
-    academics_detail::requireId(courseId_, "Offering course");
-    academics_detail::requireId(semesterId_, "Offering semester");
-    if (lecturerId_) {
-        academics_detail::requireId(*lecturerId_, "Lecturer");
+    if (courseId_ <= 0) {
+        throw ValidationError("Offering course is required.");
+    }
+    if (semesterId_ <= 0) {
+        throw ValidationError("Offering semester is required.");
+    }
+    if (lecturerId_ && *lecturerId_ <= 0) {
+        throw ValidationError("Lecturer is required.");
     }
     if (capacity_ <= 0) {
-        throw std::invalid_argument("Offering capacity must be above 0");
+        throw ValidationError("Offering capacity must be above 0.");
     }
 }
 

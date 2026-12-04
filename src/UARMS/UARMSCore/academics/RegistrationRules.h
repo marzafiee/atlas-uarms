@@ -3,19 +3,17 @@
 #include "IOfferingRepository.h"
 #include "ISemesterRepository.h"
 
+#include <vector>
+
 namespace uarms {
 
 // The rules for registering for and dropping a course. They use only the
 // repository interfaces, so they can be tested with fakes and do not know
-// about MySQL.
+// about MySQL or who is logged in. RegistrationService checks the session
+// and the student, calls these, and writes the audit log.
 //
-// RegistrationService will wrap these once Session and AccessControl exist:
-//   1. AccessControl::require(session, ...)  (a student only for themself)
-//   2. RegistrationRules::registerStudent / dropCourse
-//   3. IAuditLog::record(...)
-//
-// Rule errors throw std::invalid_argument with a message the UI can show.
-// TODO: switch to the common/ exceptions once they exist.
+// Errors: NotFoundError for an offering that does not exist, and
+// ValidationError for a broken rule. Both messages can be shown to users.
 //
 // Note for MySqlEnrollmentRepository: the "not full" check and the insert
 // should run in one transaction that locks the offering row

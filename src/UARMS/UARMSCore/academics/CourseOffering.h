@@ -28,7 +28,7 @@ public:
     void setActive(bool active) { isActive_ = active; }
 
     bool hasLecturer() const { return lecturerId_.has_value(); }
-    // lecturerId is a faculty person_id. Throws if it is not above 0.
+    // lecturerId is a faculty person_id. Throws ValidationError if not above 0.
     void assignLecturer(int lecturerId);
     void removeLecturer() { lecturerId_.reset(); }
     // True if the lecturer with this person_id teaches this offering.
@@ -38,7 +38,7 @@ public:
     bool isFull(int enrolled) const { return enrolled >= capacity_; }
     int seatsLeft(int enrolled) const { return enrolled >= capacity_ ? 0 : capacity_ - enrolled; }
 
-    // Throws std::invalid_argument if a field breaks a table rule.
+    // Throws ValidationError if a field breaks a table rule.
     void validate() const;
 
 private:

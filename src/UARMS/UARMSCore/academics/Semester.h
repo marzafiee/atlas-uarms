@@ -29,7 +29,7 @@ public:
     // True if date ("YYYY-MM-DD") is between the start and end dates.
     bool contains(const std::string& date) const;
 
-    // Throws std::invalid_argument if a field breaks a table rule.
+    // Throws ValidationError if a field breaks a table rule.
     void validate() const;
 
 private:

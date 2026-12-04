@@ -1,5 +1,6 @@
 #include "Course.h"
-#include "AcademicsValidation.h"
+#include "../common/Exceptions.h"
+#include "../common/Validation.h"
 
 namespace uarms {
 
@@ -9,12 +10,14 @@ Course::Course(int courseId, std::string code, std::string title, double credits
       departmentId_(departmentId), isActive_(isActive) {}
 
 void Course::validate() const {
-    academics_detail::requireText(code_, "Course code", 20);
-    academics_detail::requireText(title_, "Course title", 150);
-    academics_detail::requireId(departmentId_, "Course department");
+    validation::required(code_, "Course code", 20);
+    validation::required(title_, "Course title", 150);
+    if (departmentId_ <= 0) {
+        throw ValidationError("Course department is required.");
+    }
     // DECIMAL(3,1): at most 99.9
     if (credits_ <= 0 || credits_ > 99.9) {
-        throw std::invalid_argument("Course credits must be above 0");
+        throw ValidationError("Course credits must be above 0 (e.g. 1.0 or 0.5).");
     }
 }
 

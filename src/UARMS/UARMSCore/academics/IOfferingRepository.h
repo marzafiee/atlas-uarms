@@ -18,8 +18,8 @@ public:
     virtual std::vector<CourseOffering> forSemester(int semesterId) = 0;
     // Offerings a lecturer teaches (faculty see only these).
     virtual std::vector<CourseOffering> forLecturer(int lecturerId, int semesterId) = 0;
-    // Returns the new offering_id.
-    virtual int add(const CourseOffering& offering) = 0;
+    // Saves a new row and fills in its id (offering_id). Returns the id.
+    virtual int add(CourseOffering& offering) = 0;
     virtual void update(const CourseOffering& offering) = 0;
 };
 
