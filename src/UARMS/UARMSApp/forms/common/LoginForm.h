@@ -22,7 +22,7 @@ public:
         Ui::Column col(this, 36, 34, 368);
         col.Kicker("Atlas UARMS");
         col.Title("Sign in");
-        col.Lead("University Academic Record Management System");
+        col.Lead("University Academic Records Management System");
         user_ = col.Field("Username", username);
         password_ = col.Field("Password", "");
         password_->UseSystemPasswordChar = true;
