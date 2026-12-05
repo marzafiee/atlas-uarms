@@ -236,7 +236,7 @@ private:
         }
         UI_TRY {
             app_->people().deactivatePerson(*session_, id);
-            Ui::Info(this, "Status is now Deactivated. Nothing was removed.");
+            Ui::Toast(this, "Status is now Deactivated. Nothing was removed.");
             Reload();
         }
         UI_CATCH(this)

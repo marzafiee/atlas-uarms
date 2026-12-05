@@ -30,6 +30,10 @@ public:
         old_->UseSystemPasswordChar = true;
         new_->UseSystemPasswordChar = true;
         again_->UseSystemPasswordChar = true;
+        show_ = gcnew Ui::LinkButton("Show");
+        show_->Location = Point(30 + 400 - show_->PreferredWidth, old_->Top - 21);
+        show_->Click += gcnew EventHandler(this, &ChangePasswordForm::ShowClick);
+        Controls->Add(show_);
         rules_ = gcnew Ui::PasswordRules(new_, again_);
         rules_->Location = Point(30, col.Y + 10);
         Controls->Add(rules_);
@@ -46,6 +50,15 @@ public:
     }
 
 private:
+    // Show / Hide all three boxes, like Sign in.
+    void ShowClick(Object ^, EventArgs ^) {
+        bool hidden = old_->UseSystemPasswordChar;
+        old_->UseSystemPasswordChar = !hidden;
+        new_->UseSystemPasswordChar = !hidden;
+        again_->UseSystemPasswordChar = !hidden;
+        show_->Text = hidden ? "Hide" : "Show";
+        show_->Left = 30 + 400 - show_->PreferredWidth;
+    }
     void Cancel(Object ^, EventArgs ^) {
         DialogResult = Windows::Forms::DialogResult::Cancel;
         Close();
@@ -58,7 +71,7 @@ private:
         }
         try {
             app_->auth().changePassword(*session_, Ui::N(old_->Text), Ui::N(new_->Text));
-            Ui::Info(this, "Password changed.");
+            Ui::ToastUnder(this, "Password changed.");
             DialogResult = Windows::Forms::DialogResult::OK;
             Close();
         } catch (const uarms::UarmsException& e) {
@@ -69,6 +82,7 @@ private:
     TextBox ^ old_;
     TextBox ^ new_;
     TextBox ^ again_;
+    Ui::LinkButton ^ show_;
     Ui::PasswordRules ^ rules_;
     Label ^ error_;
 };

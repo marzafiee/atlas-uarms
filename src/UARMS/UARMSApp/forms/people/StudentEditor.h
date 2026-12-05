@@ -157,7 +157,7 @@ private:
             ReadFields();
             if (IsEdit()) {
                 app_->people().updateStudent(*session_, *student_);
-                Ui::Info(this, "Student saved.");
+                Ui::ToastUnder(this, "Student saved.");
             } else {
                 uarms::Created<uarms::Student> created =
                     app_->people().createStudent(*session_, *student_);
@@ -186,7 +186,7 @@ private:
         }
         UI_TRY {
             app_->people().deactivatePerson(*session_, personId_);
-            Ui::Info(this, "Status is now Deactivated. Nothing was removed.");
+            Ui::ToastUnder(this, "Status is now Deactivated. Nothing was removed.");
             DialogResult = Windows::Forms::DialogResult::OK;
             Close();
         }

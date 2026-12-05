@@ -513,7 +513,7 @@ private:
         UI_TRY {
             app_->registration().registerForCourse(*session_, session_->personId, Ui::N(code));
             Reload();
-            Ui::Info(this, "You are registered for " + code + ".");
+            Ui::Toast(this, "You are registered for " + code + ".");
         }
         UI_CATCH(this)
     }

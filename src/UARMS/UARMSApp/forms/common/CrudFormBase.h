@@ -2,6 +2,9 @@
 // The list screen every module copies: a heading, a search box, action
 // buttons, a grid and Previous / Next (25 rows a page, so 10,000 rows
 // never load at once). Subclasses add columns, actions and LoadRows().
+// The search is live: the list filters 0.3 s after you stop typing (so
+// MySQL is not asked on every key). Ctrl+F jumps to the box, Esc clears it,
+// and a search with no matches says so and offers Clear search.
 
 #include "Ui.h"
 
@@ -21,6 +24,7 @@ protected:
                  String ^ kicker, String ^ heading, String ^ lead,
                  String ^ searchHint, bool paged)
         : Ui::AppForm(app, session, title, 1000, 640, true), paged_(paged) {
+        searched_ = String::Empty;
         Ui::Column col(this, 30, 24, 940);
         col.Kicker(kicker);
         col.Title(heading);
@@ -35,15 +39,16 @@ protected:
             search_->BorderStyle = BorderStyle::FixedSingle;
             search_->Font = Ui::F(10);
             search_->Location = Point(30, toolbarY_ + 4);
-            search_->Width = 330;
+            search_->Width = 400;
             Ui::SetCue(search_, searchHint);
             search_->KeyDown += gcnew KeyEventHandler(this, &CrudFormBase::SearchKey);
+            search_->TextChanged += gcnew EventHandler(this, &CrudFormBase::SearchTyped);
             Controls->Add(search_);
-            Ui::RoundButton ^ go = gcnew Ui::RoundButton("Search", Ui::Kind::Secondary);
-            go->Location = Point(368, toolbarY_);
-            go->Click += gcnew EventHandler(this, &CrudFormBase::SearchClick);
-            Controls->Add(go);
-            searchRight_ = 368 + go->Width + 8;
+            (gcnew ToolTip())->SetToolTip(search_, "Ctrl+F jumps here. Esc clears it.");
+            searchTimer_ = gcnew System::Windows::Forms::Timer();
+            searchTimer_->Interval = 300;
+            searchTimer_->Tick += gcnew EventHandler(this, &CrudFormBase::SearchTick);
+            searchRight_ = 30 + search_->Width + 8;
         }
 
         grid_ = Ui::MakeGrid();
@@ -58,6 +63,7 @@ protected:
         frame_->Anchor =
             AnchorStyles::Top | AnchorStyles::Bottom | AnchorStyles::Left | AnchorStyles::Right;
         Controls->Add(frame_);
+        BuildEmptyPanel();
 
         status_ = gcnew Label();
         status_->Font = Ui::F(9.4f);
@@ -116,6 +122,10 @@ protected:
     }
 
     void Reload() {
+        if (searchTimer_ != nullptr) {
+            searchTimer_->Stop();
+        }
+        searched_ = Query();
         Object ^ keep = SelectedTag();
         grid_->Rows->Clear();
         int added = 0;
@@ -138,6 +148,7 @@ protected:
                 }
             }
         }
+        ShowEmptyPanel();
         UpdateStatus();
         SelectionChanged();
     }
@@ -145,10 +156,16 @@ protected:
         String ^ hint = Hint();
         if (SelectedTag() == nullptr || hint == nullptr) {
             int count = grid_->Rows->Count;
-            String ^ text =
-                count == 0 ? "Nothing to show."
-                           : String::Format("Showing {0} to {1}.", offset_ + 1, offset_ + count);
-            status_->Text = hint != nullptr && SelectedTag() == nullptr ? text + " " + hint : text;
+            String ^ text;
+            if (count == 0) {
+                text = searched_->Length > 0 ? "" : "Nothing to show.";
+            } else if (searched_->Length > 0) {
+                text = String::Format("Showing {0} to {1} for \"{2}\".", offset_ + 1,
+                                      offset_ + count, searched_);
+            } else {
+                text = String::Format("Showing {0} to {1}.", offset_ + 1, offset_ + count);
+            }
+            status_->Text = hint != nullptr && SelectedTag() == nullptr && count > 0 ? text + " " + hint : text;
         } else {
             status_->Text = hint;
         }
@@ -179,6 +196,25 @@ protected:
     TextBox ^ search_;
     int toolbarY_;
 
+    // Ctrl+F: go to the search box. Esc: clear a search (dialogs still
+    // close on Esc, in AppForm).
+    virtual void OnKeyDown(KeyEventArgs ^ e) override {
+        if (search_ != nullptr && e->Control && e->KeyCode == Keys::F) {
+            search_->Focus();
+            search_->SelectAll();
+            e->Handled = true;
+            e->SuppressKeyPress = true;
+            return;
+        }
+        if (search_ != nullptr && e->KeyCode == Keys::Escape && search_->Text->Length > 0) {
+            ClearSearch();
+            e->Handled = true;
+            e->SuppressKeyPress = true;
+            return;
+        }
+        Ui::AppForm::OnKeyDown(e);
+    }
+
 private:
     void SearchKey(Object ^, KeyEventArgs ^ e) {
         if (e->KeyCode == Keys::Enter) {
@@ -187,15 +223,73 @@ private:
             Reload();
         }
     }
+    // Live search: restart the 0.3 s wait on every key.
+    void SearchTyped(Object ^, EventArgs ^) {
+        searchTimer_->Stop();
+        searchTimer_->Start();
+    }
+    void SearchTick(Object ^, EventArgs ^) {
+        searchTimer_->Stop();
+        if (Query() == searched_) {
+            return; // already showing this search
+        }
+        offset_ = 0;
+        Reload();
+    }
+    void ClearSearch() {
+        search_->Clear();
+        offset_ = 0;
+        Reload();
+        search_->Focus();
+    }
+    void ClearClick(Object ^, EventArgs ^) { ClearSearch(); }
+
+    // The friendly empty list: a white panel over the grid (Nielsen 9: say
+    // what happened and how to fix it).
+    void BuildEmptyPanel() {
+        empty_ = gcnew Panel();
+        empty_->BackColor = Ui::White();
+        empty_->Dock = DockStyle::Fill;
+        empty_->Visible = false;
+        emptyTitle_ = gcnew Label();
+        emptyTitle_->Font = Ui::B(12);
+        emptyTitle_->ForeColor = Ui::Ink();
+        emptyTitle_->TextAlign = ContentAlignment::MiddleCenter;
+        emptyTitle_->AutoEllipsis = true;
+        emptyHint_ = gcnew Label();
+        emptyHint_->Font = Ui::F(9.75f);
+        emptyHint_->ForeColor = Ui::Muted();
+        emptyHint_->TextAlign = ContentAlignment::MiddleCenter;
+        emptyHint_->Text = "Check the spelling, or try fewer letters.";
+        emptyClear_ = gcnew Ui::RoundButton("Clear search", Ui::Kind::Secondary);
+        emptyClear_->Click += gcnew EventHandler(this, &CrudFormBase::ClearClick);
+        empty_->Controls->Add(emptyTitle_);
+        empty_->Controls->Add(emptyHint_);
+        empty_->Controls->Add(emptyClear_);
+        empty_->Resize += gcnew EventHandler(this, &CrudFormBase::PlaceEmptyPanel);
+        frame_->Controls->Add(empty_);
+        empty_->BringToFront();
+    }
+    void PlaceEmptyPanel(Object ^, EventArgs ^) {
+        int w = empty_->ClientSize.Width;
+        int top = Math::Max(10, (empty_->ClientSize.Height - 110) / 2);
+        emptyTitle_->SetBounds(20, top, Math::Max(40, w - 40), 28);
+        emptyHint_->SetBounds(20, top + 32, Math::Max(40, w - 40), 22);
+        emptyClear_->Location = Point((w - emptyClear_->Width) / 2, top + 68);
+    }
+    void ShowEmptyPanel() {
+        bool none = search_ != nullptr && grid_->Rows->Count == 0 && searched_->Length > 0;
+        if (none) {
+            emptyTitle_->Text = "Nothing matches \"" + searched_ + "\"";
+            PlaceEmptyPanel(nullptr, nullptr);
+        }
+        empty_->Visible = none;
+    }
     void GridKey(Object ^, KeyEventArgs ^ e) {
         if (e->KeyCode == Keys::Enter && SelectedTag() != nullptr) {
             e->SuppressKeyPress = true;
             OpenRow();
         }
-    }
-    void SearchClick(Object ^, EventArgs ^) {
-        offset_ = 0;
-        Reload();
     }
     void NextPage(Object ^, EventArgs ^) {
         offset_ += PageSize;
@@ -227,6 +321,12 @@ private:
 
     bool paged_;
     bool shown_ = false;
+    String ^ searched_;
+    System::Windows::Forms::Timer ^ searchTimer_;
+    Panel ^ empty_;
+    Label ^ emptyTitle_;
+    Label ^ emptyHint_;
+    Ui::RoundButton ^ emptyClear_;
     int offset_ = 0;
     int actionRight_;
     int searchRight_;

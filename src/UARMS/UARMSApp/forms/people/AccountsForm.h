@@ -159,7 +159,7 @@ private:
         UI_TRY {
             app_->auth().unlockAccount(*session_, p->AccountId);
             Reload();
-            Ui::Info(this, p->Username + " can sign in again.");
+            Ui::Toast(this, p->Username + " can sign in again.");
         }
         UI_CATCH(this)
     }

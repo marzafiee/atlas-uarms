@@ -183,7 +183,7 @@ private:
                 details.personalEmail = Ui::N(emailBox_->Text->Trim());
             }
             app_->people().updateMyContact(*session_, details);
-            Ui::Info(this, "Contact details saved.");
+            Ui::Toast(this, "Contact details saved.");
         }
         UI_CATCH(this)
     }

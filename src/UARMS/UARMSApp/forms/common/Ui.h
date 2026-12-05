@@ -26,7 +26,7 @@ inline Color Bg() { return Rgb(0xEEEEEB); }
 inline Color Surface() { return Rgb(0xF7F7F4); }
 inline Color White() { return Rgb(0xFFFFFF); }
 inline Color Ink() { return Rgb(0x181818); }
-inline Color Muted() { return Rgb(0x6E6E6B); }
+inline Color Muted() { return Rgb(0x5E5E5B); } // 5.6:1 on Bg (WCAG AA needs 4.5:1)
 inline Color Line() { return Rgb(0xCECECB); }
 inline Color Line2() { return Rgb(0xE3E3E0); }
 inline Color Soft() { return Rgb(0xDEDEDB); }
@@ -37,6 +37,8 @@ inline Color Green() { return Rgb(0x3B7A46); }
 inline Color Amber() { return Rgb(0xB7791F); }
 inline Color GreenSoft() { return Rgb(0xDCE7DA); }
 inline Color GreenText() { return Rgb(0x2E5A33); }
+inline Color ToastBack() { return Rgb(0x202020); }
+inline Color ToastText() { return Rgb(0xFFFFFF); }
 
 // ---- fonts ------------------------------------------------------------
 
@@ -192,6 +194,103 @@ inline void FitText(Label ^ label, int maxWidth) {
     label->Height = TextRenderer::MeasureText("Ag", label->Font).Height + 2;
 }
 
+// ---- a short note that fades (only for "it worked" messages) -----------
+
+// Shows at the bottom of a window for about 3 seconds and does not take the
+// focus, so nobody has to click OK. Errors and questions still use message
+// boxes, because they need attention (Nielsen 1: visibility of system status).
+ref class ToastForm : Form {
+public:
+    ToastForm(Form ^ over, String ^ text) : text_(text) {
+        SetStyle(ControlStyles::AllPaintingInWmPaint | ControlStyles::OptimizedDoubleBuffer |
+                     ControlStyles::UserPaint,
+                 true);
+        FormBorderStyle = Windows::Forms::FormBorderStyle::None;
+        StartPosition = FormStartPosition::Manual;
+        ShowInTaskbar = false;
+        BackColor = ToastBack();
+        Font = B(9.75f);
+        int width = TextRenderer::MeasureText(text, Font).Width + 64;
+        ClientSize = Drawing::Size(width, 40);
+        Region = gcnew Drawing::Region(Rounded(RectangleF(0, 0, (float)width, 40.0f), 12));
+        Rectangle area = over->RectangleToScreen(over->ClientRectangle);
+        Location = Point(area.Left + (area.Width - width) / 2, area.Bottom - 40 - 70);
+        wait_ = gcnew Windows::Forms::Timer();
+        wait_->Interval = 2700;
+        wait_->Tick += gcnew EventHandler(this, &ToastForm::StartFade);
+        fade_ = gcnew Windows::Forms::Timer();
+        fade_->Interval = 30;
+        fade_->Tick += gcnew EventHandler(this, &ToastForm::FadeStep);
+        wait_->Start();
+    }
+
+protected:
+    property bool ShowWithoutActivation {
+        virtual bool get() override { return true; }
+    }
+    virtual void OnPaint(PaintEventArgs ^ e) override {
+        Graphics ^ g = e->Graphics;
+        g->SmoothingMode = SmoothingMode::AntiAlias;
+        SolidBrush circle(Green());
+        g->FillEllipse(% circle, 12, 10, 20, 20);
+        Pen tick(Rgb(0xFFFFFF), 2.0f);
+        g->DrawLines(% tick, gcnew array<PointF>{PointF(17.0f, 20.2f), PointF(20.4f, 23.4f),
+                                                 PointF(26.6f, 16.6f)});
+        TextRenderer::DrawText(g, text_, Font, Rectangle(42, 0, ClientSize.Width - 50, 40),
+                               ToastText(),
+                               TextFormatFlags::Left | TextFormatFlags::VerticalCenter |
+                                   TextFormatFlags::NoPrefix);
+    }
+    virtual void OnFormClosed(FormClosedEventArgs ^ e) override {
+        wait_->Stop();
+        fade_->Stop();
+        Form::OnFormClosed(e);
+    }
+
+private:
+    void StartFade(Object ^, EventArgs ^) {
+        wait_->Stop();
+        fade_->Start();
+    }
+    void FadeStep(Object ^, EventArgs ^) {
+        Opacity = Opacity - 0.1;
+        if (Opacity <= 0.05) {
+            fade_->Stop();
+            Close();
+        }
+    }
+
+    String ^ text_;
+    Windows::Forms::Timer ^ wait_;
+    Windows::Forms::Timer ^ fade_;
+};
+
+// "Student saved" and friends: a toast at the bottom of `over`.
+inline void Toast(Form ^ over, String ^ text) {
+    if (over == nullptr || !over->Visible) {
+        MessageBox::Show(text, "Atlas UARMS", MessageBoxButtons::OK, MessageBoxIcon::Information);
+        return;
+    }
+    (gcnew ToastForm(over, text))->Show(over);
+}
+// For a dialog that closes straight after: the toast shows on the window
+// underneath. With no window underneath, it falls back to a message box.
+inline void ToastUnder(Form ^ dialog, String ^ text) {
+    Form ^ under = dialog->Owner;
+    if (under == nullptr) {
+        for each (Form ^ f in Application::OpenForms) {
+            if (f != dialog && f->Visible && dynamic_cast<ToastForm ^>(f) == nullptr) {
+                under = f; // the last one opened before the dialog
+            }
+        }
+    }
+    if (under == nullptr) {
+        Info(dialog, text);
+        return;
+    }
+    Toast(under, text);
+}
+
 // ---- controls -----------------------------------------------------------
 
 public
@@ -256,10 +355,17 @@ protected:
             }
         }
         if (Focused && ShowFocusCues) {
-            Pen focus(filled ? White() : HoverLine());
-            focus.DashStyle = DashStyle::Dot;
-            g->DrawPath(% focus, Rounded(RectangleF(3, 3, (float)Width - 7, (float)Height - 7),
-                                         ((float)Height - 7) / 2));
+            // Keyboard focus (WCAG 2.4.7): a solid 2 px ring, light inside a
+            // filled button, ink round an outline button.
+            if (filled) {
+                Pen focus(Rgb(0xFFFFFF), 2.0f);
+                g->DrawPath(% focus, Rounded(RectangleF(3.5f, 3.5f, (float)Width - 8, (float)Height - 8),
+                                             ((float)Height - 8) / 2));
+            } else {
+                Pen focus(Ink(), 2.0f);
+                g->DrawPath(% focus, Rounded(RectangleF(1.5f, 1.5f, (float)Width - 3.5f, (float)Height - 3.5f),
+                                             ((float)Height - 3.5f) / 2));
+            }
         }
         if (kind_ == Kind::Wide) {
             Rectangle inner(20, 0, Width - 40, Height);
@@ -396,11 +502,18 @@ protected:
         g->SmoothingMode = SmoothingMode::AntiAlias;
         RectangleF r(0.5f, 0.5f, (float)Width - 1.5f, (float)Height - 1.5f);
         GraphicsPath ^ path = Rounded(r, 14);
-        bool lit = hover_ || (Focused && ShowFocusCues);
+        bool keyboard = Focused && ShowFocusCues;
+        bool lit = hover_ || keyboard;
         SolidBrush fill(lit ? White() : Surface());
         g->FillPath(% fill, path);
-        Pen pen(lit ? HoverLine() : Line());
-        g->DrawPath(% pen, path);
+        if (keyboard) {
+            // Keyboard focus (WCAG 2.4.7): a solid 2 px ink outline.
+            Pen focus(Ink(), 2.0f);
+            g->DrawPath(% focus, Rounded(RectangleF(1.5f, 1.5f, (float)Width - 3.5f, (float)Height - 3.5f), 13));
+        } else {
+            Pen pen(lit ? HoverLine() : Line());
+            g->DrawPath(% pen, path);
+        }
 
         int right = soon_ ? Width - 60 : Width - 14;
         if (number_ != nullptr) {

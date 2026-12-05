@@ -79,7 +79,7 @@ private:
         }
         text->AppendLine("Temporary password: " + password_);
         Clipboard::SetText(text->ToString());
-        Ui::Info(this, "Copied to the clipboard.");
+        Ui::Toast(this, "Copied to the clipboard.");
     }
     void DoneClick(Object ^, EventArgs ^) {
         DialogResult = Windows::Forms::DialogResult::OK;
