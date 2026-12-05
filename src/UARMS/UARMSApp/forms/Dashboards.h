@@ -9,6 +9,7 @@
 #include "common/ChangePasswordForm.h"
 #include "common/Ui.h"
 #include "people/AccountsForm.h"
+#include "people/AuditLogForm.h"
 #include "people/ProfileForm.h"
 #include "people/StaffForm.h"
 #include "people/StudentsForm.h"
@@ -108,6 +109,7 @@ enum class Go {
     Profile,
     ChangePassword,
     SystemInfo,
+    AuditLog,
     Soon
 };
 
@@ -466,6 +468,9 @@ protected:
             case Go::ChangePassword:
                 f = gcnew ChangePasswordForm(app_, session_, false);
                 break;
+            case Go::AuditLog:
+                f = gcnew AuditLogForm(app_, session_);
+                break;
             case Go::SystemInfo:
                 Ui::Info(this, "Atlas UARMS " + Ui::S(uarms::version()) +
                                    "\nMySQL driver: " + Ui::S(uarms::data::driverInfo()) +
@@ -619,6 +624,12 @@ protected:
         latest->Location = Point(sx, needs->Bottom + 12);
         latest->Width = sideW;
         PanelTitle(latest, "Latest activity", 16, 14);
+        // "See all" opens the full Audit log screen.
+        Ui::LinkButton ^ seeAll = gcnew Ui::LinkButton("See all");
+        seeAll->Font = Fonts9Underline();
+        seeAll->Location = Point(sideW - 16 - seeAll->PreferredWidth, 18);
+        Clickable(seeAll, Go::AuditLog);
+        latest->Controls->Add(seeAll);
         Label ^ hint = gcnew Label();
         hint->Text = "From the audit log";
         hint->ForeColor = Ui::Muted();

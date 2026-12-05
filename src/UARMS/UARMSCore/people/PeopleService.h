@@ -101,6 +101,7 @@ class PeopleService {
 
     void updateStudent(const Session& session, const Student& student);
     void updateFaculty(const Session& session, const Faculty& faculty);
+    void updateAdminStaff(const Session& session, const AdminStaff& staff);
 
     void updateMyContact(const Session& session,
                          const ContactDetails& details);

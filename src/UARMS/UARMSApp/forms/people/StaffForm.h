@@ -1,6 +1,8 @@
 #pragma once
 // Staff: lecturers and admin staff on one screen, with a switch at the
-// top. Add opens the same editor pattern as students.
+// top. Add opens the same editor pattern as students. Edit and
+// Deactivate work for both. Deactivate never deletes: the record and
+// history stay, but the person can no longer sign in.
 
 #include "../common/CrudFormBase.h"
 #include "../common/InputDialog.h"
@@ -38,6 +40,10 @@ public:
         }
         add_ =
             AddAction("Add lecturer", Ui::Kind::Primary, gcnew EventHandler(this, &StaffForm::Add));
+        deactivate_ =
+            PagerButton("Deactivate", gcnew EventHandler(this, &StaffForm::Deactivate));
+        edit_ = PagerButton("Edit", gcnew EventHandler(this, &StaffForm::Edit));
+        inactive_ = gcnew Collections::Generic::List<int>();
         departments_ = gcnew Collections::Generic::Dictionary<int, String ^>();
         UI_TRY {
             for (const uarms::Department& d : app->academics().listDepartments(*session)) {
@@ -50,6 +56,7 @@ public:
 
 protected:
     virtual int LoadRows(String ^ query, int offset, int limit) override {
+        inactive_->Clear();
         int count = 0;
         if (lecturers_) {
             for (const uarms::Faculty& f :
@@ -67,6 +74,7 @@ protected:
                 if (!f.isActive()) {
                     row->Cells[1]->Value = name + " (deactivated)";
                     Ui::MuteCell(row, 1);
+                    inactive_->Add(f.personId());
                 }
                 ++count;
             }
@@ -78,23 +86,29 @@ protected:
                            Ui::S(a.username()), Ui::OrDash(a.jobTitle()), Ui::OrDash(a.unit()));
                 Ui::MuteCell(row, 2);
                 if (!a.isActive()) {
+                    row->Cells[1]->Value = Ui::S(a.fullName()) + " (deactivated)";
                     Ui::MuteCell(row, 1);
+                    inactive_->Add(a.personId());
                 }
                 ++count;
             }
         }
         return count;
     }
+    virtual void SelectionChanged() override {
+        int id = SelectedId();
+        edit_->Enabled = id != 0;
+        // Not for someone already deactivated, and not for yourself.
+        deactivate_->Enabled = id != 0 && !inactive_->Contains(id) && id != session_->personId;
+    }
     virtual void OpenRow() override {
-        if (lecturers_) {
-            EditLecturer(SelectedId());
-        }
+        Edit(nullptr, nullptr);
     }
     virtual String ^ Hint() override {
-        if (!lecturers_) {
-            return nullptr;
+        if (lecturers_) {
+            return "Double-click a lecturer to edit their rank and department.";
         }
-        return "Double-click a lecturer to edit their rank and department.";
+        return "Double-click a staff member to edit their job title and unit.";
     }
 
 private:
@@ -201,6 +215,33 @@ private:
             ->ShowDialog(this);
     }
 
+    // ---- edit and deactivate (both lists) ----
+    void Edit(Object ^, EventArgs ^) {
+        if (lecturers_) {
+            EditLecturer(SelectedId());
+        } else {
+            EditAdmin(SelectedId());
+        }
+    }
+    void Deactivate(Object ^, EventArgs ^) {
+        int id = SelectedId();
+        if (id == 0) {
+            return;
+        }
+        String ^ name = safe_cast<String ^>(grid_->SelectedRows[0]->Cells[1]->Value);
+        if (!Ui::Ask(this, "Deactivate " + name +
+                               "?\n\nTheir record and history are kept,\nbut they can no "
+                               "longer sign in.")) {
+            return;
+        }
+        UI_TRY {
+            app_->people().deactivatePerson(*session_, id);
+            Ui::Info(this, "Status is now Deactivated. Nothing was removed.");
+            Reload();
+        }
+        UI_CATCH(this)
+    }
+
     // ---- edit a lecturer ----
     void EditLecturer(int personId) {
         if (personId == 0) {
@@ -241,10 +282,49 @@ private:
         dialog_->Done();
     }
 
+    // ---- edit an admin staff member ----
+    void EditAdmin(int personId) {
+        if (personId == 0) {
+            return;
+        }
+        UI_TRY {
+            editingAdmin_ =
+                new uarms::AdminStaff(app_->people().getAdminStaff(*session_, personId));
+            dialog_ = gcnew InputDialog(
+                "Edit admin staff", "Edit admin staff, " + Ui::S(editingAdmin_->staffNumber()),
+                Ui::S(editingAdmin_->fullName()), "The staff number and username never change.",
+                "Save");
+            f3_ = dialog_->AddTextLeft("Job title", nullptr, Ui::S(editingAdmin_->jobTitle()));
+            f4_ = dialog_->AddTextRight("Unit", nullptr, Ui::S(editingAdmin_->unit()));
+            f1_ = dialog_->AddTextLeft("Office", "(optional)", Ui::S(editingAdmin_->office()));
+            f2_ = dialog_->AddTextRight("Hire date", "(YYYY-MM-DD, optional)",
+                                        Ui::S(editingAdmin_->hireDate()));
+            dialog_->Finish();
+            dialog_->Saving += gcnew EventHandler(this, &StaffForm::SaveAdminEdit);
+            if (dialog_->ShowDialog(this) == Windows::Forms::DialogResult::OK) {
+                Reload();
+            }
+        }
+        UI_CATCH(this)
+        delete editingAdmin_;
+        editingAdmin_ = nullptr;
+    }
+    void SaveAdminEdit(Object ^, EventArgs ^) {
+        editingAdmin_->setJobTitle(Ui::N(f3_->Text->Trim()));
+        editingAdmin_->setUnit(Ui::N(f4_->Text->Trim()));
+        editingAdmin_->setOffice(Ui::N(f1_->Text->Trim()));
+        editingAdmin_->setHireDate(Ui::N(f2_->Text->Trim()));
+        app_->people().updateAdminStaff(*session_, *editingAdmin_);
+        dialog_->Done();
+    }
+
     bool lecturers_;
     Ui::RoundButton ^ lecturerTab_;
     Ui::RoundButton ^ adminTab_;
     Ui::RoundButton ^ add_;
+    Ui::RoundButton ^ edit_;
+    Ui::RoundButton ^ deactivate_;
+    Collections::Generic::List<int> ^ inactive_; // ids of deactivated rows on this page
     Collections::Generic::Dictionary<int, String ^> ^ departments_;
     InputDialog ^ dialog_;
     TextBox ^ f1_;
@@ -253,6 +333,7 @@ private:
     TextBox ^ f4_;
     ComboBox ^ c1_;
     uarms::Faculty* editing_ = nullptr;
+    uarms::AdminStaff* editingAdmin_ = nullptr;
 };
 
 } // namespace Forms

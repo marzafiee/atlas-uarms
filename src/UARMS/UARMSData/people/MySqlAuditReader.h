@@ -14,6 +14,8 @@ public:
 
     std::vector<AuditEntry> latest(int limit) override;
     std::vector<AuditEntry> signInsFor(int accountId, int limit) override;
+    std::vector<AuditEntry> search(const std::string& text, int limit,
+                                   int offset) override;
 
 private:
     Database& db_;

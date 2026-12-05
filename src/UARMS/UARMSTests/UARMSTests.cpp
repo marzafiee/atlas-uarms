@@ -7,8 +7,10 @@
 #include "common/AccessControl.h"
 #include "common/Exceptions.h"
 #include "common/Validation.h"
+#include "people/ActivityService.h"
 #include "people/Argon2PasswordHasher.h"
 #include "people/AuthService.h"
+#include "people/PeopleService.h"
 #include "people/Student.h"
 #include "people/UserAccount.h"
 #include "people/Username.h"
@@ -106,11 +108,80 @@ class FakeHasher : public IPasswordHasher {
 class FakeAudit : public IAuditLog {
   public:
     std::map<std::string, int> actions; // action -> how many times
+    std::string lastEntity;             // record type of the last row
 
-    void record(int, const std::string& action, const std::string&, int,
-                const std::string&) override {
+    void record(int, const std::string& action, const std::string& entity,
+                int, const std::string&) override {
         ++actions[action];
+        lastEntity = entity;
     }
+};
+
+// PeopleService needs all three people repositories. The admin staff
+// tests only use admin staff, so students and faculty are empty.
+class FakeStudents : public IStudentRepository {
+  public:
+    std::optional<Student> findById(int) override { return std::nullopt; }
+    std::optional<Student> findByIndexNumber(const std::string&) override {
+        return std::nullopt;
+    }
+    std::vector<Student> search(const std::string&, int, int) override {
+        return {};
+    }
+    int add(Student&) override { return 0; }
+    void update(const Student&) override {}
+};
+
+class FakeFaculty : public IFacultyRepository {
+  public:
+    std::optional<Faculty> findById(int) override { return std::nullopt; }
+    std::optional<Faculty> findByStaffNumber(const std::string&) override {
+        return std::nullopt;
+    }
+    std::vector<Faculty> search(const std::string&, int, int) override {
+        return {};
+    }
+    int add(Faculty&) override { return 0; }
+    void update(const Faculty&) override {}
+};
+
+class FakeAdminStaff : public IAdminStaffRepository {
+  public:
+    std::map<int, AdminStaff> rows; // person id -> row
+
+    std::optional<AdminStaff> findById(int id) override {
+        auto it = rows.find(id);
+        if (it == rows.end()) {
+            return std::nullopt;
+        }
+        return it->second;
+    }
+    std::optional<AdminStaff> findByStaffNumber(const std::string&) override {
+        return std::nullopt;
+    }
+    std::vector<AdminStaff> search(const std::string&, int, int) override {
+        return {};
+    }
+    int add(AdminStaff&) override { return 0; }
+    void update(const AdminStaff& staff) override {
+        rows[staff.personId()] = staff;
+    }
+};
+
+// Keeps audit rows in a list, oldest first. It does not override
+// search(), so the tests also cover the simple search() in IAuditReader.
+class FakeAuditReader : public IAuditReader {
+  public:
+    std::vector<AuditEntry> rows;
+
+    std::vector<AuditEntry> latest(int limit) override {
+        std::vector<AuditEntry> newest(rows.rbegin(), rows.rend());
+        if (static_cast<int>(newest.size()) > limit) {
+            newest.resize(limit);
+        }
+        return newest;
+    }
+    std::vector<AuditEntry> signInsFor(int, int) override { return {}; }
 };
 
 UserAccount makeAccount(int personId, Role role, const std::string& username,
@@ -322,6 +393,102 @@ void testAuthService() {
                            "a deactivated person cannot log in");
 }
 
+void testEditAdminStaff() {
+    FakeStudents students;
+    FakeFaculty faculty;
+    FakeAdminStaff adminStaff;
+    FakeAccounts accounts;
+    FakeHasher hasher;
+    FakeAudit audit;
+    PeopleService people(students, faculty, adminStaff, accounts, hasher,
+                         audit);
+
+    Session admin;
+    admin.personId = 1;
+    admin.accountId = 1;
+    admin.role = Role::Admin;
+    Session student;
+    student.personId = 2;
+    student.accountId = 2;
+    student.role = Role::Student;
+
+    AdminStaff kofi;
+    kofi.setPersonId(8);
+    kofi.setFirstName("Kofi");
+    kofi.setLastName("Boateng");
+    kofi.setPreferredName("Kofi");
+    kofi.setStaffNumber("ADM0001");
+    kofi.setJobTitle("Registrar");
+    kofi.setUnit("Registry");
+    adminStaff.rows[8] = kofi;
+
+    AdminStaff changed = kofi;
+    changed.setJobTitle("Senior Registrar");
+    changed.setOffice("Room 12");
+    people.updateAdminStaff(admin, changed);
+    check(adminStaff.rows[8].jobTitle() == "Senior Registrar" &&
+              adminStaff.rows[8].office() == "Room 12",
+          "admin can edit an admin staff member");
+    check(audit.actions["UPDATE"] == 1 && audit.lastEntity == "admin_staff",
+          "editing admin staff is written to the audit log");
+
+    checkThrows<AccessDeniedError>(
+        [&] { people.updateAdminStaff(student, changed); },
+        "a student cannot edit admin staff");
+
+    AdminStaff noTitle = kofi;
+    noTitle.setJobTitle("");
+    checkThrows<ValidationError>(
+        [&] { people.updateAdminStaff(admin, noTitle); },
+        "admin staff without a job title is rejected");
+
+    AdminStaff nobody = kofi;
+    nobody.setPersonId(99);
+    checkThrows<NotFoundError>(
+        [&] { people.updateAdminStaff(admin, nobody); },
+        "editing someone who does not exist fails");
+}
+
+void testAuditLogScreen() {
+    FakeAuditReader reader;
+    ActivityService activity(reader);
+
+    // 30 sign-ins: every third one failed, so 10 failures.
+    for (int i = 1; i <= 30; ++i) {
+        AuditEntry entry;
+        entry.logId = i;
+        entry.action = (i % 3 == 0) ? "LOGIN_FAIL" : "LOGIN_OK";
+        entry.actorName = "Ama Mensah";
+        reader.rows.push_back(entry);
+    }
+
+    Session admin;
+    admin.personId = 1;
+    admin.accountId = 1;
+    admin.role = Role::Admin;
+    Session student;
+    student.personId = 2;
+    student.accountId = 2;
+    student.role = Role::Student;
+
+    std::vector<AuditEntry> page1 = activity.history(admin, "", 25, 0);
+    check(page1.size() == 25 && page1[0].logId == 30,
+          "audit log: page 1 has 25 rows, newest first");
+
+    std::vector<AuditEntry> page2 = activity.history(admin, "", 25, 25);
+    check(page2.size() == 5 && page2[0].logId == 5,
+          "audit log: page 2 has the last 5 rows");
+
+    std::vector<AuditEntry> fails =
+        activity.history(admin, "  LOGIN_FAIL ", 25, 0);
+    check(fails.size() == 10 && fails[0].logId == 30,
+          "audit log: search finds only failed sign-ins");
+
+    checkThrows<AccessDeniedError>(
+        [&] { activity.history(student, "", 25, 0); },
+        "a student cannot open the audit log");
+}
+
 } // namespace
 
 // Suzie's tests, in AcademicsTests.cpp. They add to passed and failed.
@@ -337,6 +504,8 @@ int main() {
     testPasswordPolicy();
     testArgon2();
     testAuthService();
+    testEditAdminStaff();
+    testAuditLogScreen();
     testAcademics(passed, failed); // Suzie: AcademicsTests.cpp
     // Favour: testRecords();
 

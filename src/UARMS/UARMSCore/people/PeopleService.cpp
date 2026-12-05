@@ -239,6 +239,16 @@ void PeopleService::updateFaculty(const Session& session,
                   "");
 }
 
+void PeopleService::updateAdminStaff(const Session& session,
+                                     const AdminStaff& staff) {
+    AccessControl::require(session, Permission::ManagePeople);
+    getAdminStaff(session, staff.personId());
+    staff.validate();
+    adminStaff_.update(staff);
+    audit_.record(session.accountId, "UPDATE", "admin_staff", staff.personId(),
+                  "");
+}
+
 void PeopleService::updateMyContact(const Session& session,
                                     const ContactDetails& details) {
     AccessControl::require(session, Permission::EditOwnContact);
