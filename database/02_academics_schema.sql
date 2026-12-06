@@ -4,8 +4,7 @@
 
 -- #####################################################################
 -- PART 2: ACADEMICS
--- Owner: Suzie
--- UML package Academics_Suzie: Department, Programme, Course, Semester,
+-- UML package Academics: Department, Programme, Course, Semester,
 -- CourseOffering, Enrollment. Used by AcademicService and
 -- RegistrationService through MySqlCourseRepository and
 -- MySqlEnrollmentRepository.
@@ -17,7 +16,7 @@ USE uarms;
 
 -- =====================================================================
 -- TABLE departments
---   UML class   : Department                        package Academics_Suzie
+--   UML class   : Department                        package Academics
 --   UML -> SQL  : code_ -> code    name_ -> name
 --   Not on UML  : department_id, is_active, timestamps
 --   UML links   : Department "offers" Programme [1 to *] = programmes.department_id
@@ -40,7 +39,7 @@ CREATE TABLE departments (
 
 -- =====================================================================
 -- TABLE programmes
---   UML class   : Programme                         package Academics_Suzie
+--   UML class   : Programme                         package Academics
 --   UML -> SQL  : code_ -> code    name_ -> name    durationYears_ -> duration_years
 --   Not on UML  : programme_id, credits_required, is_active, timestamps
 --   UML links   : Department "offers" Programme [1 to *] = department_id -> departments
@@ -74,7 +73,7 @@ CREATE TABLE programmes (
 
 -- =====================================================================
 -- TABLE courses
---   UML class   : Course                            package Academics_Suzie
+--   UML class   : Course                            package Academics
 --   What it is  : a course in the catalogue (CS313), not one run of it.
 --                 One run in one semester is a course_offerings row.
 --   UML -> SQL  : code_ -> code    title_ -> title    credits_ -> credits
@@ -106,7 +105,7 @@ CREATE TABLE courses (
 
 -- =====================================================================
 -- TABLE semesters
---   UML class   : Semester                          package Academics_Suzie
+--   UML class   : Semester                          package Academics
 --   UML -> SQL  : name_ -> name    startDate_ -> start_date    endDate_ -> end_date
 --   Not on UML  : semester_id, is_current, current_flag, is_active, timestamps
 --   UML links   : Semester "schedules" CourseOffering [1 to *] = course_offerings.semester_id
@@ -142,7 +141,7 @@ CREATE TABLE semesters (
 
 -- =====================================================================
 -- TABLE course_offerings
---   UML class   : CourseOffering                    package Academics_Suzie
+--   UML class   : CourseOffering                    package Academics
 --   What it is  : one course running in one semester with one lecturer,
 --                 e.g. CS313 in Fall 2026 taught by FAC0001.
 --   UML -> SQL  : capacity_ -> capacity
@@ -190,7 +189,7 @@ CREATE TABLE course_offerings (
 
 -- =====================================================================
 -- TABLE enrollments
---   UML class   : Enrollment                        package Academics_Suzie
+--   UML class   : Enrollment                        package Academics
 --   What it is  : one student registered in one course offering.
 --   UML -> SQL  : status_ -> status    enrolledAt_ -> enrolled_at
 --                 drop() = set status to DROPPED (the row stays)
@@ -230,7 +229,7 @@ CREATE TABLE enrollments (
 
 
 -- =====================================================================
--- BACKWARD LINKS: Inez's tables point to Suzie's tables.
+-- BACKWARD LINKS: People tables point to Academic tables.
 -- They are added here because programmes and departments did not exist
 -- yet when 01 ran.
 -- =====================================================================

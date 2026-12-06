@@ -4,8 +4,7 @@
 
 -- #####################################################################
 -- PART 3: RECORDS
--- Owner: Favour
--- UML package Records_Favour: GradeScale, Grade, DegreeClass, FeeCharge,
+-- UML package Records: GradeScale, Grade, DegreeClass, FeeCharge,
 -- Payment, Transcript (views only). Used by GradingService, FeeService,
 -- TranscriptService and GraduationService through MySqlGradeRepository
 -- and MySqlFeeRepository.
@@ -17,7 +16,7 @@ USE uarms;
 
 -- =====================================================================
 -- TABLE grade_scale
---   UML class   : GradeScale                        package Records_Favour
+--   UML class   : GradeScale                        package Records
 --   What it is  : the grading table. One row per letter, e.g.
 --                 A = 80.00 to 84.99 = 4.00 points.
 --   UML -> SQL  : letter_ -> letter    minScore_ -> min_score
@@ -51,7 +50,7 @@ CREATE TABLE grade_scale (
 
 -- =====================================================================
 -- TABLE grades
---   UML class   : Grade                             package Records_Favour
+--   UML class   : Grade                             package Records
 --   What it is  : the final score one student got in one enrollment.
 --   UML -> SQL  : score_ -> score
 --                 letter_ is NOT stored. MySqlGradeRepository fills it in
@@ -92,7 +91,7 @@ CREATE TABLE grades (
 
 -- =====================================================================
 -- TABLE degree_classes
---   UML class   : DegreeClass                       package Records_Favour
+--   UML class   : DegreeClass                       package Records
 --   What it is  : the honours a graduate gets for their CGPA. A student
 --                 gets the row with the highest min_gpa that is not
 --                 above their CGPA.
@@ -118,7 +117,7 @@ CREATE TABLE degree_classes (
 
 -- =====================================================================
 -- TABLE fee_charges
---   UML class   : FeeCharge                         package Records_Favour
+--   UML class   : FeeCharge                         package Records
 --   What it is  : money a student owes, e.g. Tuition Fall 2026.
 --   UML -> SQL  : description_ -> description    amount_ -> amount
 --   Not on UML  : charge_id, timestamps
@@ -153,7 +152,7 @@ CREATE TABLE fee_charges (
 
 -- =====================================================================
 -- TABLE payments
---   UML class   : Payment                           package Records_Favour
+--   UML class   : Payment                           package Records
 --   What it is  : money a student paid.
 --   UML -> SQL  : amount_ -> amount    paidOn_ -> paid_on    method_ -> method
 --   Not on UML  : payment_id, recorded_by, timestamps
@@ -298,8 +297,7 @@ WHERE st.status = 'ACTIVE'
 -- sample data file)
 -- =====================================================================
 
--- PLACEHOLDER grade scale. TODO Favour: check every row against the
--- "Grading Guidelines" section of the Ashesi Student Handbook and fix it.
+-- PLACEHOLDER grade scale.
 INSERT INTO grade_scale (letter, min_score, max_score, grade_points) VALUES
     ('A+', 85.00, 100.00, 4.00),
     ('A',  80.00,  84.99, 4.00),

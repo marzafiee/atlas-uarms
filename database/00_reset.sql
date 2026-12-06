@@ -4,7 +4,6 @@
 
 -- #####################################################################
 -- PART 0: RESET AND THE APP ACCOUNT
--- Owner: Inez
 -- UML: the MySQL box under the class Database (Data_Repositories).
 -- Database::connect() opens a connection to this schema as uarms_app.
 -- (In the repo this part is database/00_reset.sql)

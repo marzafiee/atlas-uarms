@@ -1,5 +1,5 @@
 -- =====================================================================
--- 05_ashesi_programmes.sql                             Owner: Inez
+-- 05_ashesi_programmes.sql
 -- ---------------------------------------------------------------------
 -- Run after: 04_seed.sql
 -- Adds Ashesi's real departments and undergraduate programmes.

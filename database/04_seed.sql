@@ -24,7 +24,7 @@ USE uarms;
 
 
 -- ---------------------------------------------------------------------
--- Section 1: academics base (Suzie)
+-- Section 1: academics base
 -- ---------------------------------------------------------------------
 INSERT INTO departments (department_id, code, name) VALUES
     (1, 'CSIS', 'Computer Science and Information Systems');
@@ -42,7 +42,7 @@ INSERT INTO semesters (semester_id, name, start_date, end_date, is_current) VALU
 
 
 -- ---------------------------------------------------------------------
--- Section 2: people (Inez)
+-- Section 2: people
 -- ---------------------------------------------------------------------
 INSERT INTO persons (person_id, person_type, first_name, last_name, preferred_name, username) VALUES
     (1, 'STUDENT', 'Ama',    'Mensah',  'Ama',    'ama.mensah'),
@@ -79,7 +79,7 @@ UPDATE id_counters SET next_value = 2 WHERE counter_name = 'ADM';
 
 
 -- ---------------------------------------------------------------------
--- Section 3: offerings and registration (Suzie)
+-- Section 3: offerings and registration
 -- ---------------------------------------------------------------------
 INSERT INTO course_offerings (offering_id, course_id, semester_id, lecturer_id, capacity) VALUES
     (1, 1, 1, 6, 40),
@@ -91,7 +91,7 @@ INSERT INTO enrollments (enrollment_id, student_id, offering_id) VALUES
 
 
 -- ---------------------------------------------------------------------
--- Section 4: records (Favour)
+-- Section 4: records
 -- ---------------------------------------------------------------------
 -- Grades: offering 1 graded by person 6, offering 2 by person 7
 INSERT INTO grades (enrollment_id, score, entered_by) VALUES

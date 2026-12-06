@@ -4,8 +4,7 @@
 
 -- #####################################################################
 -- PART 1: PEOPLE AND SECURITY
--- Owner: Inez
--- UML package People_Inez: Person, Student, Faculty, AdminStaff,
+-- UML package People: Person, Student, Faculty, AdminStaff,
 -- UserAccount. Used by AuthService and PeopleService through
 -- MySqlStudentRepository, MySqlUserAccountRepository, MySqlAuditLog.
 -- (In the repo this part is database/01_people_schema.sql)
@@ -16,7 +15,7 @@ USE uarms;
 
 -- =====================================================================
 -- TABLE persons
---   UML class   : Person (abstract)                 package People_Inez
+--   UML class   : Person (abstract)                 package People
 --   What it is  : the details every person has. Person is abstract, so
 --                 a row here is always paired with ONE row in students,
 --                 faculty or admin_staff that has the same person_id.
@@ -68,7 +67,7 @@ CREATE TABLE persons (
 
 -- =====================================================================
 -- TABLE students
---   UML class   : Student, inherits Person          package People_Inez
+--   UML class   : Student, inherits Person          package People
 --   What it is  : the student part of a person. person_id is BOTH the
 --                 primary key and a foreign key to persons.
 --   UML -> SQL  : indexNumber_ -> index_number   programmeId_ -> programme_id
@@ -78,13 +77,13 @@ CREATE TABLE persons (
 --                 previous_school, entry_qualification, timestamps
 --   UML links   : Student inherits Person = person_id -> persons
 --                 Programme "enrols" Student [1 to *]
---                   = programme_id -> programmes (Suzie). The foreign key
+--                   = programme_id -> programmes (Academics). The foreign key
 --                   is added at the end of 02, because programmes does
 --                   not exist yet when this file runs. programme_id may
 --                   be NULL until a programme is set, so in the database
 --                   the Programme end is really 0..1.
---                 Other tables point here: enrollments (Suzie),
---                 fee_charges and payments (Favour) use student_id =
+--                 Other tables point here: enrollments (Academics),
+--                 fee_charges and payments (Records) use student_id =
 --                 students.person_id.
 --   C++ code    : MySqlStudentRepository (IStudentRepository):
 --                 findById(id), add(student), update(student)
@@ -125,19 +124,19 @@ CREATE TABLE students (
 
 -- =====================================================================
 -- TABLE faculty
---   UML class   : Faculty, inherits Person          package People_Inez
+--   UML class   : Faculty, inherits Person          package People
 --   What it is  : the lecturer part of a person.
 --   UML -> SQL  : staffNumber_ -> staff_number   academicRank_ -> academic_rank
 --                 departmentId_ -> department_id
 --   Not on UML  : title, specialization, office, timestamps
 --   UML links   : Faculty inherits Person = person_id -> persons
 --                 Department "employs" Faculty [1 to *]
---                   = department_id -> departments (Suzie), FK added in 02.
+--                   = department_id -> departments (Academics), FK added in 02.
 --                   May be NULL until a department is set.
 --                 Faculty "teaches" CourseOffering [1 to *]
---                   = course_offerings.lecturer_id points here (Suzie)
+--                   = course_offerings.lecturer_id points here (Academics)
 --                 Not drawn on the UML: grades.entered_by points here
---                 (Favour), to record which lecturer entered a grade.
+--                 (Records), to record which lecturer entered a grade.
 --   C++ code    : a MySqlFacultyRepository shaped like
 --                 IStudentRepository (not drawn on the UML)
 --   Services    : PeopleService; AcademicService.assignLecturer()
@@ -167,7 +166,7 @@ CREATE TABLE faculty (
 
 -- =====================================================================
 -- TABLE admin_staff
---   UML class   : AdminStaff, inherits Person       package People_Inez
+--   UML class   : AdminStaff, inherits Person       package People
 --   What it is  : the administrator part of a person (Registry,
 --                 Finance...). Admins get the ADMIN role.
 --   UML -> SQL  : staffNumber_ -> staff_number   jobTitle_ -> job_title
@@ -175,7 +174,7 @@ CREATE TABLE faculty (
 --   Not on UML  : hire_date, office, timestamps
 --   UML links   : AdminStaff inherits Person = person_id -> persons
 --                 Not drawn on the UML: payments.recorded_by points here
---                 (Favour), to record which admin entered a payment.
+--                 (Records), to record which admin entered a payment.
 --   C++ code    : a MySqlAdminStaffRepository shaped like
 --                 IStudentRepository (not drawn on the UML)
 --   Services    : PeopleService
@@ -201,7 +200,7 @@ CREATE TABLE admin_staff (
 
 -- =====================================================================
 -- TABLE user_accounts
---   UML class   : UserAccount                       package People_Inez
+--   UML class   : UserAccount                       package People
 --   What it is  : the login and security data for one person. Names and
 --                 the username live in persons; this table holds ONLY
 --                 security data.
@@ -263,7 +262,7 @@ CREATE TABLE user_accounts (
 -- =====================================================================
 -- TABLE audit_log
 --   UML class   : none. It stores what IAuditLog.record(accountId,
---                 action, ...) is given.            package People_Inez
+--                 action, ...) is given.            package People
 --   What it is  : a diary of important actions: logins, failed logins,
 --                 lockouts, and every create or update. Rows are only
 --                 ever added. The two triggers below stop anyone from
