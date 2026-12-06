@@ -24,7 +24,6 @@ Atlas UARMS (University Academic Records Management System) keeps a registry's r
 - [Database scripts](#database-scripts)
 - [Architecture](#architecture)
 - [Project structure](#project-structure)
-- [Documentation](#documentation)
 - [Troubleshooting](#troubleshooting)
 - [Contributors](#contributors)
 - [Acknowledgements](#acknowledgements)
@@ -177,8 +176,7 @@ atlas-uarms/
   README.md
   SETUP.md
   database/        00_reset.sql to 07_reset_demo.sql, atlas_uarms_schema.sql, backup/
-  docs/            the report, system description, UML and database diagrams (PDF)
-    diagrams/      diagram sources and images
+  docs/diagrams/   UML and database diagrams (images and the scripts that draw them)
   src/UARMS/
     UARMS.slnx
     db.example.ini
@@ -189,15 +187,6 @@ atlas-uarms/
     UARMSApp/      forms/   common/  people/  academics/  records/
     UARMSTests/
 ```
-
-## Documentation
-
-| Document | What it covers |
-| --- | --- |
-| [Project Report](docs/Project_Report.pdf) | Design decisions, database, testing, challenges and solutions |
-| [System Description](docs/System_Description.pdf) | How each type of user works with the system, step by step |
-| [UML Diagrams](docs/UML_Diagrams.pdf) | Use case diagram and 18 class diagrams |
-| [Database Diagram](docs/Database_Diagram.pdf) | Entity relationship diagram, every table and relationship, and the rules |
 
 ## Troubleshooting
 
