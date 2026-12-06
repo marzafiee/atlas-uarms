@@ -266,6 +266,9 @@
     <ClInclude Include="records\Transcript.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="records\TranscriptFile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="records\TranscriptService.h">
       <Filter>Header Files</Filter>
     </ClInclude>

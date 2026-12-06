@@ -3,6 +3,7 @@
 #include "DegreeClass.h"
 #include "Grade.h"
 
+#include <iosfwd>
 #include <string>
 #include <vector>
 
@@ -31,6 +32,12 @@ public:
 
     // The transcript as text, grouped by semester.
     std::string print() const;
+
+    // Lets you write  std::cout << transcript;  (operator overloading).
+    // It cannot be a member, because the left side of << is the stream,
+    // not the Transcript. It is a friend, so it can read the private
+    // members below directly. print() uses it too.
+    friend std::ostream& operator<<(std::ostream& out, const Transcript& transcript);
 
     const Student& student() const { return student_; }
     const std::string& programmeName() const { return programmeName_; }

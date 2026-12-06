@@ -104,6 +104,7 @@
     <ClInclude Include="records\Payment.h" />
     <ClInclude Include="records\RecordsTypes.h" />
     <ClInclude Include="records\Transcript.h" />
+    <ClInclude Include="records\TranscriptFile.h" />
     <ClInclude Include="records\TranscriptService.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
+#include <ostream>
 #include <sstream>
 
 namespace uarms {
@@ -63,24 +64,30 @@ std::string Transcript::degreeClass() const {
     return "";
 }
 
-std::string Transcript::print() const {
-    std::ostringstream out;
+// A friend of Transcript, so it reads student_, programmeName_ and
+// grades_ directly. It returns the stream, so calls can be chained:
+// std::cout << "\n" << transcript << "\n";
+std::ostream& operator<<(std::ostream& out, const Transcript& transcript) {
+    const std::ios::fmtflags oldFlags = out.flags(); // put back at the end
     const std::string rule(66, '-');
     out << "ASHESI UNIVERSITY - ACADEMIC TRANSCRIPT\n"
         << rule << "\n"
-        << "Name       : " << student_.fullName() << "\n"
-        << "Index no.  : " << student_.indexNumber() << "\n"
-        << "Programme  : " << (programmeName_.empty() ? "(not set)" : programmeName_) << "\n"
-        << "Status     : " << toString(student_.status()) << "\n"
+        << "Name       : " << transcript.student_.fullName() << "\n"
+        << "Index no.  : " << transcript.student_.indexNumber() << "\n"
+        << "Programme  : "
+        << (transcript.programmeName_.empty() ? "(not set)" : transcript.programmeName_)
+        << "\n"
+        << "Status     : " << toString(transcript.student_.status()) << "\n"
         << rule << "\n";
 
-    if (grades_.empty()) {
+    if (transcript.grades_.empty()) {
         out << "No graded courses yet.\n" << rule << "\n";
-        return out.str();
+        out.flags(oldFlags);
+        return out;
     }
 
     std::string semester;
-    for (const Grade& grade : grades_) {
+    for (const Grade& grade : transcript.grades_) {
         if (grade.semesterName() != semester) {
             semester = grade.semesterName();
             out << "\n"
@@ -98,15 +105,22 @@ std::string Transcript::print() const {
             << money::fixed2(grade.score()) << std::setw(6) << grade.letter() << "\n";
     }
 
-    const std::string honours = degreeClass();
+    const std::string honours = transcript.degreeClass();
     out << "\n"
         << rule << "\n"
-        << "Units attempted    : " << money::fixed1(creditsAttempted()) << "\n"
-        << "Units earned       : " << money::fixed1(creditsEarned()) << "\n"
-        << "CGPA               : " << money::fixed2(gpa()) << "\n"
+        << "Units attempted    : " << money::fixed1(transcript.creditsAttempted()) << "\n"
+        << "Units earned       : " << money::fixed1(transcript.creditsEarned()) << "\n"
+        << "CGPA               : " << money::fixed2(transcript.gpa()) << "\n"
         << "Class at this CGPA : "
         << (honours.empty() ? "below the graduation minimum (2.00)" : honours) << "\n"
         << rule << "\n";
+    out.flags(oldFlags);
+    return out;
+}
+
+std::string Transcript::print() const {
+    std::ostringstream out;
+    out << *this; // operator<< above
     return out.str();
 }
 

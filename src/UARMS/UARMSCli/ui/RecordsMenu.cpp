@@ -198,7 +198,7 @@ void RecordsMenu::studentFees() {
 
 void RecordsMenu::studentTranscript() {
     Console::printHeader("A student's transcript");
-    std::cout << "\n" << services_.transcripts().build(session_, askStudent()).print();
+    std::cout << "\n" << services_.transcripts().build(session_, askStudent());
 }
 
 void RecordsMenu::graduatingList() {
@@ -230,7 +230,7 @@ void RecordsMenu::myFees() {
 
 void RecordsMenu::myTranscript() {
     Console::printHeader("My transcript");
-    std::cout << "\n" << services_.transcripts().build(session_, session_.personId).print();
+    std::cout << "\n" << services_.transcripts().build(session_, session_.personId);
 }
 
 void RecordsMenu::printStatement(const FeeStatement& s) {

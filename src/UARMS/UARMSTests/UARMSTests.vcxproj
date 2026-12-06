@@ -148,6 +148,7 @@
     <ClCompile Include="AcademicsTests.cpp" />
     <ClCompile Include="UARMSTests.cpp" />
     <ClCompile Include="RecordsTests.cpp" />
+    <ClCompile Include="FeatureTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\UARMSCore\UARMSCore.vcxproj">

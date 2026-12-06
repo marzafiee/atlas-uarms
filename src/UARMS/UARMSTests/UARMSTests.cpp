@@ -494,6 +494,8 @@ void testAuditLogScreen() {
 // Suzie's tests, in AcademicsTests.cpp. They add to passed and failed.
 void testAcademics(int& passed, int& failed);
 void testRecords(int& passed, int& failed);
+// Inez: tests for the C++ features from the course, in FeatureTests.cpp.
+void testLanguageFeatures(int& passed, int& failed);
 
 int main() {
     std::cout << "Atlas UARMS tests\n\n";
@@ -509,6 +511,7 @@ int main() {
     testAuditLogScreen();
     testAcademics(passed, failed); // Suzie: AcademicsTests.cpp
     testRecords(passed, failed);   // Favour: RecordsTests.cpp
+    testLanguageFeatures(passed, failed); // Inez: FeatureTests.cpp
 
     std::cout << "\n" << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;
