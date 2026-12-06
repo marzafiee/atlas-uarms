@@ -13,6 +13,8 @@
 #include "people/MySqlFacultyRepository.h"
 #include "people/MySqlStudentRepository.h"
 #include "people/MySqlUserAccountRepository.h"
+#include "records/MySqlFeeRepository.h"
+#include "records/MySqlGradeRepository.h"
 
 namespace uarms {
 namespace data {
@@ -33,6 +35,8 @@ AppServices::AppServices(Config config) : db_(std::move(config)) {
     semesters_ = std::make_unique<MySqlSemesterRepository>(db_);
     offerings_ = std::make_unique<MySqlOfferingRepository>(db_);
     enrollments_ = std::make_unique<MySqlEnrollmentRepository>(db_);
+    grades_ = std::make_unique<MySqlGradeRepository>(db_);
+    feeRecords_ = std::make_unique<MySqlFeeRepository>(db_);
 
     auth_ = std::make_unique<AuthService>(*accounts_, *hasher_, *audit_);
     people_ = std::make_unique<PeopleService>(
@@ -46,6 +50,11 @@ AppServices::AppServices(Config config) : db_(std::move(config)) {
     registration_ = std::make_unique<RegistrationService>(*semesters_, *offerings_,
                                                           *enrollments_, *courses_, *students_,
                                                           *faculty_, *audit_);
+    grading_ = std::make_unique<GradingService>(*grades_, *enrollments_, *offerings_, *courses_,
+                                                *semesters_, *students_, *audit_);
+    fees_ = std::make_unique<FeeService>(*feeRecords_, *students_, *semesters_, *audit_);
+    transcripts_ = std::make_unique<TranscriptService>(*grades_, *students_, *programmes_);
+    graduation_ = std::make_unique<GraduationService>(*grades_);
 }
 
 AppServices::~AppServices() = default;

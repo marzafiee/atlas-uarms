@@ -81,6 +81,33 @@
     <ClCompile Include="people\ActivityService.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="records\FeeCharge.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="records\FeeService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="records\Grade.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="records\GradingService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="records\GraduationService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="records\Money.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="records\Payment.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="records\Transcript.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="records\TranscriptService.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="academics\AcademicService.h">
@@ -198,6 +225,48 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="people\IAuditReader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\DegreeClass.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\FeeCharge.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\FeeService.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\Grade.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\GradeScale.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\GradingService.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\GraduationService.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\IFeeRepository.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\IGradeRepository.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\Money.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\Payment.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\RecordsTypes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\Transcript.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="records\TranscriptService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

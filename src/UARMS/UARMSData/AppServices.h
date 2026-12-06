@@ -12,6 +12,10 @@
 #include "people/ActivityService.h"
 #include "people/AuthService.h"
 #include "people/PeopleService.h"
+#include "records/FeeService.h"
+#include "records/GradingService.h"
+#include "records/GraduationService.h"
+#include "records/TranscriptService.h"
 
 #include <memory>
 
@@ -34,10 +38,11 @@ class AppServices {
     // [1] Suzie
     AcademicService& academics() { return *academics_; }
     RegistrationService& registration() { return *registration_; }
-    // [1] Favour: GradingService& grading() { return *grading_; }
-    //             FeeService& fees() { return *fees_; }
-    //             TranscriptService& transcripts() { return *transcripts_; }
-    //             GraduationService& graduation() { return *graduation_; }
+    // [1] Favour
+    GradingService& grading() { return *grading_; }
+    FeeService& fees() { return *fees_; }
+    TranscriptService& transcripts() { return *transcripts_; }
+    GraduationService& graduation() { return *graduation_; }
 
   private:
     // Order matters: things are built top to bottom and destroyed bottom
@@ -59,6 +64,8 @@ class AppServices {
     std::unique_ptr<ISemesterRepository> semesters_;
     std::unique_ptr<IOfferingRepository> offerings_;
     std::unique_ptr<IEnrollmentRepository> enrollments_;
+    std::unique_ptr<IGradeRepository> grades_;
+    std::unique_ptr<IFeeRepository> feeRecords_;
 
     std::unique_ptr<AuthService> auth_;
     std::unique_ptr<PeopleService> people_;
@@ -67,6 +74,10 @@ class AppServices {
     //     std::unique_ptr<AcademicService> academics_;
     std::unique_ptr<AcademicService> academics_;
     std::unique_ptr<RegistrationService> registration_;
+    std::unique_ptr<GradingService> grading_;
+    std::unique_ptr<FeeService> fees_;
+    std::unique_ptr<TranscriptService> transcripts_;
+    std::unique_ptr<GraduationService> graduation_;
 };
 
 } // namespace data

@@ -2,6 +2,7 @@
 
 #include "AcademicsMenu.h"
 #include "Console.h"
+#include "RecordsMenu.h"
 
 #include <iostream>
 
@@ -15,7 +16,7 @@ void FacultyMenu::show() {
                   << "   2. Update my phone\n"
                   << "   3. Change my password\n"
                   << "   4. My class lists\n"
-                  // Favour: << "   5. Enter grades\n"
+                  << "   5. Enter grades\n"
                   << "   0. Log out\n";
 
         int choice = Console::readInt("Choose: ", 0, 9);
@@ -34,7 +35,9 @@ void FacultyMenu::show() {
         case 4:
             attempt([this] { AcademicsMenu(services_, session_).myClassLists(); });
             break;
-        // Favour: case 5: attempt([this] { ... }); break;
+        case 5:
+            attempt([this] { RecordsMenu(services_, session_).enterGrades(); });
+            break;
         default:
             Console::printError("Not a menu option.");
         }

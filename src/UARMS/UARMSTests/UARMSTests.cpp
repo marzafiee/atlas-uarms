@@ -493,6 +493,7 @@ void testAuditLogScreen() {
 
 // Suzie's tests, in AcademicsTests.cpp. They add to passed and failed.
 void testAcademics(int& passed, int& failed);
+void testRecords(int& passed, int& failed);
 
 int main() {
     std::cout << "Atlas UARMS tests\n\n";
@@ -507,7 +508,7 @@ int main() {
     testEditAdminStaff();
     testAuditLogScreen();
     testAcademics(passed, failed); // Suzie: AcademicsTests.cpp
-    // Favour: testRecords();
+    testRecords(passed, failed);   // Favour: RecordsTests.cpp
 
     std::cout << "\n" << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;
