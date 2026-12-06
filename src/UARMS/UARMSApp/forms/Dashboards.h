@@ -2,11 +2,12 @@
 // The three dashboards. One base class (DashboardForm) draws the header
 // and runs the layout; each role fills the same areas: summary, main and
 // side (template method pattern). Favour's tiles show "Soon" until her
-// screens are merged.
+// screens are merged. Ctrl+K (or Jump to) finds a screen or a person.
 
 #include "academics/CatalogueForms.h"
 #include "academics/OfferingForms.h"
 #include "common/ChangePasswordForm.h"
+#include "common/QuickJumpForm.h"
 #include "common/Ui.h"
 #include "people/AccountsForm.h"
 #include "people/AuditLogForm.h"
@@ -128,7 +129,19 @@ protected:
           roleLabel_(roleLabel) {
         tileTargets_ = gcnew Collections::Generic::Dictionary<Control ^, Object ^>();
         soonOwners_ = gcnew Collections::Generic::Dictionary<Control ^, String ^>();
+        jumpScreens_ = gcnew Collections::Generic::List<JumpItem ^>();
         Shown += gcnew EventHandler(this, &DashboardForm::FirstShow);
+    }
+
+    // Ctrl+K anywhere on the dashboard opens Jump to.
+    virtual void OnKeyDown(KeyEventArgs ^ e) override {
+        if (e->Control && e->KeyCode == Keys::K) {
+            e->Handled = true;
+            e->SuppressKeyPress = true;
+            QuickJump();
+            return;
+        }
+        Ui::AppForm::OnKeyDown(e);
     }
 
     // ---- what each role fills in ----
@@ -152,6 +165,8 @@ protected:
             tileTargets_[t] = targets[i];
             if (soon) {
                 soonOwners_[t] = owners[i];
+            } else {
+                AddJump(titles[i], subs[i], targets[i]);
             }
             t->Click += gcnew EventHandler(this, &DashboardForm::TileClick);
             body->Controls->Add(t);
@@ -177,6 +192,19 @@ protected:
         l->Location = Point(x, y);
         parent->Controls->Add(l);
         return l;
+    }
+    // A screen Ctrl+K can find. Tiles add themselves; a dashboard adds the
+    // screens it opens in other ways (Admin staff, Audit log).
+    void AddJump(String ^ title, String ^ sub, Go target) {
+        if (!Allowed(target)) {
+            return;
+        }
+        for each (JumpItem ^ it in jumpScreens_) {
+            if (String::Equals(it->Title, title)) {
+                return;
+            }
+        }
+        jumpScreens_->Add(JumpItem::MakeScreen(title, sub, WordsFor(target), target));
     }
     void Clickable(Control ^ c, Go target) {
         tileTargets_[c] = target;
@@ -328,6 +356,7 @@ protected:
         }
         tileTargets_->Clear();
         soonOwners_->Clear();
+        jumpScreens_->Clear();
         body_ = gcnew Panel();
         body_->AutoScroll = true;
         body_->Location = Point(0, headerHeight_);
@@ -396,6 +425,119 @@ private:
         chip->Location = Point(logout->Left - 8 - chip->Width, 31);
         chip->Anchor = AnchorStyles::Top | AnchorStyles::Right;
         Controls->Add(chip);
+
+        // Shows the shortcut on screen, so people can learn it (Nielsen 6:
+        // recognition rather than recall).
+        Ui::RoundButton ^ jump = gcnew Ui::RoundButton("Jump to    Ctrl+K", Ui::Kind::Secondary);
+        jump->Location = Point(chip->Left - 8 - jump->Width, 28);
+        jump->Anchor = AnchorStyles::Top | AnchorStyles::Right;
+        jump->Click += gcnew EventHandler(this, &DashboardForm::JumpClick);
+        Controls->Add(jump);
+        jump->BringToFront();
+        String ^ tip = "Find a screen. Shortcut: Ctrl+K";
+        if (uarms::AccessControl::can(session_->role, uarms::Permission::ManagePeople)) {
+            tip = "Find a screen or a person. Shortcut: Ctrl+K";
+        }
+        (gcnew ToolTip())->SetToolTip(jump, tip);
+    }
+    void JumpClick(Object ^, EventArgs ^) { QuickJump(); }
+
+    // Opens Jump to, then what was picked: a screen, or a person's list
+    // searched for their number with them selected.
+    void QuickJump() {
+        QuickJumpForm ^ jump = gcnew QuickJumpForm(app_, session_, jumpScreens_);
+        if (jump->ShowDialog(this) != Windows::Forms::DialogResult::OK || jump->Chosen == nullptr) {
+            return;
+        }
+        JumpItem ^ it = jump->Chosen;
+        if (it->Kind == JumpKind::Screen) {
+            Open(safe_cast<Go>(it->Target), 0, nullptr);
+        } else if (String::Equals(it->Role, "Student")) {
+            Open(Go::Students, 0, it->Number);
+        } else if (String::Equals(it->Role, "Lecturer")) {
+            Open(Go::Lecturers, 0, it->Number);
+        } else {
+            Open(Go::AdminStaff, 0, it->Number);
+        }
+    }
+
+    // The same rules the services use (AccessControl), so Ctrl+K never
+    // offers a screen that would only say "not allowed".
+    bool Allowed(Go target) {
+        uarms::Role role = session_->role;
+        switch (target) {
+        case Go::Students:
+        case Go::Lecturers:
+        case Go::AdminStaff:
+            return uarms::AccessControl::can(role, uarms::Permission::ManagePeople);
+        case Go::Accounts:
+            return uarms::AccessControl::can(role, uarms::Permission::ManageAccounts);
+        case Go::AuditLog:
+            return uarms::AccessControl::can(role, uarms::Permission::ViewAuditLog);
+        case Go::Departments:
+        case Go::Programmes:
+        case Go::Courses:
+        case Go::Semesters:
+        case Go::Offerings:
+            return uarms::AccessControl::can(role, uarms::Permission::ManageAcademics);
+        case Go::Registrations:
+            return uarms::AccessControl::can(role, uarms::Permission::ManageRegistrations);
+        case Go::Catalogue:
+            return uarms::AccessControl::can(role, uarms::Permission::ViewCatalogue);
+        case Go::RegisterCourses:
+            return uarms::AccessControl::can(role, uarms::Permission::RegisterSelf);
+        case Go::MyClasses:
+            return uarms::AccessControl::can(role, uarms::Permission::ViewClassList);
+        case Go::Profile:
+            return uarms::AccessControl::can(role, uarms::Permission::ViewOwnProfile);
+        case Go::ChangePassword:
+            return uarms::AccessControl::can(role, uarms::Permission::ChangeOwnPassword);
+        case Go::SystemInfo:
+            return true; // only the admin dashboard has this tile
+        default:
+            return false;
+        }
+    }
+    // Other words people might type for a screen.
+    static String ^ WordsFor(Go target) {
+        switch (target) {
+        case Go::Students:
+            return "people index";
+        case Go::Lecturers:
+            return "people lecturers faculty teachers";
+        case Go::AdminStaff:
+            return "people staff registry";
+        case Go::Accounts:
+            return "login logins password unlock locked reset";
+        case Go::Departments:
+            return "schools";
+        case Go::Programmes:
+            return "degrees majors";
+        case Go::Courses:
+            return "catalogue modules";
+        case Go::Semesters:
+            return "terms current";
+        case Go::Offerings:
+            return "classes lecturer capacity";
+        case Go::Registrations:
+            return "enrol enroll register drop";
+        case Go::Catalogue:
+            return "courses credits";
+        case Go::RegisterCourses:
+            return "enrol enroll add drop";
+        case Go::MyClasses:
+            return "class list students";
+        case Go::Profile:
+            return "phone email details me";
+        case Go::ChangePassword:
+            return "password security";
+        case Go::AuditLog:
+            return "activity history sign-ins security";
+        case Go::SystemInfo:
+            return "version mysql driver about";
+        default:
+            return "";
+        }
     }
     void LogOut(Object ^, EventArgs ^) {
         logout_ = true;
@@ -419,7 +561,9 @@ private:
 
 protected:
     // Opens a screen. personId: a person to select in Accounts.
-    void Open(Go target, int personId) {
+    void Open(Go target, int personId) { Open(target, personId, nullptr); }
+    // find: open a list already searched for this (from Ctrl+K).
+    void Open(Go target, int personId, String ^ find) {
         UI_TRY {
             Form ^ f = nullptr;
             switch (target) {
@@ -479,6 +623,10 @@ protected:
             default:
                 return;
             }
+            CrudFormBase ^ list = dynamic_cast<CrudFormBase ^>(f);
+            if (find != nullptr && list != nullptr) {
+                list->StartWith(find);
+            }
             f->StartPosition = FormStartPosition::CenterParent;
             f->ShowDialog(this);
         }
@@ -492,6 +640,7 @@ private:
     Panel ^ body_;
     Collections::Generic::Dictionary<Control ^, Object ^> ^ tileTargets_;
     Collections::Generic::Dictionary<Control ^, String ^> ^ soonOwners_;
+    Collections::Generic::List<JumpItem ^> ^ jumpScreens_;
 };
 
 // ---------------------------------------------------------------- Admin
@@ -592,6 +741,8 @@ protected:
               gcnew array<String ^>{"Version, driver, MySQL", "Your details and phone",
                                          "Pick a new password"},
               gcnew array<Go>{Go::SystemInfo, Go::Profile, Go::ChangePassword}, nullptr);
+        AddJump("Admin staff", "Registry and other staff", Go::AdminStaff);
+        AddJump("Audit log", "Every sign-in and change", Go::AuditLog);
 
         // Side column: needs attention and latest activity.
         int sx = 30 + mainW + 16;

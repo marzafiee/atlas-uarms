@@ -18,6 +18,18 @@ ref class CrudFormBase abstract : Ui::AppForm {
 public:
     static const int PageSize = 25;
 
+    // Opens the list already searched for `text`, with the first match
+    // selected and the grid focused, so Enter opens it (Ctrl+K uses this).
+    void StartWith(String ^ text) {
+        if (search_ == nullptr) {
+            return;
+        }
+        search_->Text = text;
+        offset_ = 0;
+        Reload();
+        selectFirst_ = true;
+    }
+
 protected:
     // searchHint nullptr = no search box. paged = false hides Previous / Next.
     CrudFormBase(uarms::data::AppServices* app, uarms::Session* session, String ^ title,
@@ -314,6 +326,11 @@ private:
         if (!shown_) {
             shown_ = true;
             grid_->ClearSelection();
+            if (selectFirst_ && grid_->Rows->Count > 0) {
+                grid_->Rows[0]->Selected = true;
+                grid_->CurrentCell = grid_->Rows[0]->Cells[0];
+                ActiveControl = grid_;
+            }
             UpdateStatus();
             SelectionChanged();
         }
@@ -321,6 +338,7 @@ private:
 
     bool paged_;
     bool shown_ = false;
+    bool selectFirst_ = false;
     String ^ searched_;
     System::Windows::Forms::Timer ^ searchTimer_;
     Panel ^ empty_;

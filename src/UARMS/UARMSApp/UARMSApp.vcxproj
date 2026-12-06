@@ -163,6 +163,7 @@
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="forms\common\QuickJumpForm.h" />
     <ClInclude Include="forms\Dashboards.h" />
     <ClInclude Include="forms\academics\CatalogueForms.h" />
     <ClInclude Include="forms\academics\OfferingForms.h" />

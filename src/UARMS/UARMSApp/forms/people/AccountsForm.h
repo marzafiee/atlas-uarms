@@ -51,6 +51,7 @@ public:
         Ui::Columns(grid_,
                     gcnew array<String ^>{"Number", "Name", "Role", "Username", "Login"},
                     gcnew array<int>{12, 28, 14, 20, 20});
+        Ui::UsePills(grid_, 4); // Login as a coloured pill
         reset_ = PagerButton("Reset password", gcnew EventHandler(this, &AccountsForm::Reset));
         unlock_ = PagerButton("Unlock", gcnew EventHandler(this, &AccountsForm::Unlock));
         create_ = PagerButton("Create login", gcnew EventHandler(this, &AccountsForm::CreateLogin));
@@ -109,12 +110,6 @@ private:
         rows_[personId] = r;
         DataGridViewRow ^ row = AddRow(personId, number, name, role, username, r->LoginText());
         Ui::MuteCell(row, 3);
-        if (!r->HasLogin) {
-            Ui::MuteCell(row, 4);
-        }
-        if (r->Locked) {
-            row->Cells[4]->Style->ForeColor = Ui::Error();
-        }
     }
     AccountRow ^ Selected() {
         int id = SelectedId();

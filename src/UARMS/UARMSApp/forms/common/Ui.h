@@ -884,6 +884,90 @@ inline void MuteCell(DataGridViewRow ^ row, int column) {
     row->Cells[column]->Style->ForeColor = Muted();
 }
 
+// ---- status pills -------------------------------------------------------
+
+// One job per colour: green good, amber soon, red a problem, grey the rest.
+// The word is always written in the pill, so it still works without colour
+// (WCAG 1.4.1).
+public
+enum class Pill { Good, Soon, Problem, Plain };
+inline Pill PillFor(String ^ text) {
+    String ^ t = text->ToLower();
+    if (String::Equals(t, "active") || t->StartsWith("has login")) {
+        return Pill::Good;
+    }
+    if (t->StartsWith("locked")) {
+        return Pill::Problem;
+    }
+    if (t->StartsWith("must")) {
+        return Pill::Soon;
+    }
+    return Pill::Plain;
+}
+inline Drawing::Font ^ PillFont() { return B(8.25f); }
+inline int PillWidth(String ^ text) {
+    return TextRenderer::MeasureText(text, PillFont(), Drawing::Size(2000, 40),
+                                     TextFormatFlags::NoPadding)
+               .Width +
+           20;
+}
+// Paints a pill: left edge at x, centred on centreY, at most maxWidth wide.
+// onGrey: the row is selected (grey), so a grey pill goes one shade darker.
+inline void PaintPill(Graphics ^ g, int x, int centreY, int maxWidth, String ^ text,
+                      bool onGrey) {
+    Color back = onGrey ? Line() : Soft();
+    Color fore = onGrey ? Rgb(0x4A4A47) : Muted();
+    Pill kind = PillFor(text);
+    if (kind == Pill::Good) {
+        back = GreenSoft();
+        fore = GreenText();
+    } else if (kind == Pill::Soon) {
+        back = Rgb(0xF5E8D3);
+        fore = Rgb(0x7A4E0E);
+    } else if (kind == Pill::Problem) {
+        back = Rgb(0xF6E1E2);
+        fore = Error();
+    }
+    int w = Math::Min(PillWidth(text), maxWidth);
+    const int h = 20;
+    SmoothingMode old = g->SmoothingMode;
+    g->SmoothingMode = SmoothingMode::AntiAlias;
+    SolidBrush brush(back);
+    g->FillPath(% brush, Rounded(RectangleF((float)x, (float)(centreY - h / 2), (float)w,
+                                            (float)h),
+                                 h / 2.0f));
+    g->SmoothingMode = old;
+    TextRenderer::DrawText(g, text, PillFont(), Rectangle(x + 10, centreY - h / 2, w - 20, h),
+                           fore,
+                           TextFormatFlags::Left | TextFormatFlags::VerticalCenter |
+                               TextFormatFlags::NoPadding | TextFormatFlags::NoPrefix |
+                               TextFormatFlags::SingleLine | TextFormatFlags::EndEllipsis);
+}
+// Draws one column of a grid as pills (the Status or Login column).
+ref class PillColumn {
+public:
+    PillColumn(DataGridView ^ grid, int column) : column_(column) {
+        grid->CellPainting +=
+            gcnew DataGridViewCellPaintingEventHandler(this, &PillColumn::PaintCell);
+    }
+
+private:
+    void PaintCell(Object ^, DataGridViewCellPaintingEventArgs ^ e) {
+        if (e->RowIndex < 0 || e->ColumnIndex != column_ || e->Value == nullptr) {
+            return;
+        }
+        bool selected = (e->State & DataGridViewElementStates::Selected) ==
+                        DataGridViewElementStates::Selected;
+        e->PaintBackground(e->ClipBounds, selected);
+        Rectangle cell = e->CellBounds;
+        PaintPill(e->Graphics, cell.X + 8, cell.Y + cell.Height / 2, cell.Width - 14,
+                  e->Value->ToString(), selected);
+        e->Handled = true;
+    }
+    int column_;
+};
+inline void UsePills(DataGridView ^ grid, int column) { gcnew PillColumn(grid, column); }
+
 // ---- the base of every window -------------------------------------------
 
 // Holds the services and the logged-in session, and sets the common look.

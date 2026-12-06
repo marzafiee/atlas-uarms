@@ -20,6 +20,7 @@ public:
                     gcnew array<String ^>{"Index", "Name", "Username", "Programme",
                                                "Admission", "Status"},
                     gcnew array<int>{12, 24, 18, 24, 10, 12});
+        Ui::UsePills(grid_, 5); // Status as a coloured pill
         AddAction("Add student", Ui::Kind::Primary, gcnew EventHandler(this, &StudentsForm::Add));
         edit_ =
             AddAction("Edit", Ui::Kind::Secondary, gcnew EventHandler(this, &StudentsForm::Edit));
@@ -49,9 +50,6 @@ protected:
                 AddRow(s.personId(), Ui::S(s.indexNumber()), Ui::S(s.fullName()),
                        Ui::S(s.username()), programme, s.admissionYear().ToString(), status);
             Ui::MuteCell(row, 2);
-            if (!s.isActive()) {
-                Ui::MuteCell(row, 5);
-            }
             ++count;
         }
         return count;
