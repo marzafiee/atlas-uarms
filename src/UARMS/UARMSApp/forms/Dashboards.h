@@ -1,8 +1,9 @@
 #pragma once
 // The three dashboards. One base class (DashboardForm) draws the header
 // and runs the layout; each role fills the same areas: summary, main and
-// side (template method pattern). Favour's tiles show "Soon" until her
-// screens are merged. Ctrl+K (or Jump to) finds a screen or a person.
+// side (template method pattern). Every tile opens a working screen;
+// the records tiles open Favour's fees, transcript and grades screens.
+// Ctrl+K (or Jump to) finds a screen or a person.
 
 #include "academics/CatalogueForms.h"
 #include "academics/OfferingForms.h"
@@ -15,6 +16,7 @@
 #include "people/ProfileForm.h"
 #include "people/StaffForm.h"
 #include "people/StudentsForm.h"
+#include "records/RecordsForms.h"
 
 #include "common/Version.h"
 #include "db/DriverInfo.h"
@@ -112,6 +114,12 @@ enum class Go {
     ChangePassword,
     SystemInfo,
     AuditLog,
+    Fees,
+    Transcripts,
+    GraduatingList,
+    EnterGrades,
+    MyFees,
+    MyTranscript,
     Appearance,
     Soon
 };
@@ -573,6 +581,18 @@ private:
             return uarms::AccessControl::can(role, uarms::Permission::ViewOwnProfile);
         case Go::ChangePassword:
             return uarms::AccessControl::can(role, uarms::Permission::ChangeOwnPassword);
+        case Go::Fees:
+            return uarms::AccessControl::can(role, uarms::Permission::ManageFees);
+        case Go::Transcripts:
+            return uarms::AccessControl::can(role, uarms::Permission::ViewAnyTranscript);
+        case Go::GraduatingList:
+            return uarms::AccessControl::can(role, uarms::Permission::ViewGraduatingList);
+        case Go::EnterGrades:
+            return uarms::AccessControl::can(role, uarms::Permission::EnterGrades);
+        case Go::MyFees:
+            return uarms::AccessControl::can(role, uarms::Permission::ViewOwnFees);
+        case Go::MyTranscript:
+            return uarms::AccessControl::can(role, uarms::Permission::ViewOwnTranscript);
         case Go::SystemInfo:
             return true; // only the admin dashboard has this tile
         case Go::Appearance:
@@ -618,6 +638,17 @@ private:
             return "activity history sign-ins security";
         case Go::SystemInfo:
             return "version mysql driver about";
+        case Go::Fees:
+            return "money payment pay charge tuition balance owe";
+        case Go::Transcripts:
+        case Go::MyTranscript:
+            return "results grades cgpa gpa";
+        case Go::GraduatingList:
+            return "graduation graduate honours class";
+        case Go::EnterGrades:
+            return "marks scores results";
+        case Go::MyFees:
+            return "money balance pay tuition owe";
         case Go::Appearance:
             return "dark light theme colour color mode";
         default:
@@ -699,6 +730,24 @@ protected:
                 break;
             case Go::AuditLog:
                 f = gcnew AuditLogForm(app_, session_);
+                break;
+            case Go::Fees:
+                f = gcnew FeesForm(app_, session_);
+                break;
+            case Go::Transcripts:
+                f = gcnew TranscriptsForm(app_, session_);
+                break;
+            case Go::GraduatingList:
+                f = gcnew GraduatingListForm(app_, session_);
+                break;
+            case Go::EnterGrades:
+                f = gcnew EnterGradesForm(app_, session_);
+                break;
+            case Go::MyFees:
+                f = gcnew StatementForm(app_, session_, session_->personId);
+                break;
+            case Go::MyTranscript:
+                f = gcnew TranscriptForm(app_, session_, session_->personId);
                 break;
             case Go::SystemInfo:
                 Ui::Info(this, "Atlas UARMS " + Ui::S(uarms::version()) +
@@ -823,8 +872,7 @@ protected:
                   gcnew array<String ^>{"Charges, payments, balances",
                                              "Any student's transcript",
                                              "Who can graduate, with class"},
-                  gcnew array<Go>{Go::Soon, Go::Soon, Go::Soon},
-                  gcnew array<String ^>{"Favour", "Favour", "Favour"});
+                  gcnew array<Go>{Go::Fees, Go::Transcripts, Go::GraduatingList}, nullptr);
         Tiles(body, 30, y + 10, mainW, "System and my account",
               gcnew array<String ^>{"System info", "My profile", "Change password"},
               gcnew array<String ^>{"Version, driver, MySQL", "Your details and phone",
@@ -1090,6 +1138,33 @@ protected:
         for (const uarms::OfferingInfo& o : classes) {
             students += o.enrolled;
         }
+        // How many scores each class still needs (from Favour's grade sheet).
+        std::vector<int> graded, total;
+        int toGrade = 0;
+        for (const uarms::OfferingInfo& o : classes) {
+            int g = 0, n = 0;
+            try {
+                uarms::GradeSheet sheet = app_->grading().gradeSheet(*session_, o.course.code());
+                for (const uarms::GradeSheetRow& r : sheet.rows) {
+                    ++n;
+                    if (r.grade.has_value()) {
+                        ++g;
+                    }
+                }
+            } catch (const std::exception&) {
+                n = -1; // could not read it; the table says so
+            }
+            graded.push_back(g);
+            total.push_back(n);
+            if (n > g) {
+                toGrade += n - g;
+            }
+        }
+        String ^ toGradeSub = "scores to enter";
+        if (toGrade == 0) {
+            toGradeSub = "all scores entered";
+        }
+        Fig ^ toGradeFig = gcnew Fig("To grade", toGrade.ToString(), toGradeSub, false, -1);
         String ^ dept = CodeOf(DepartmentCodes(app_, session_), me.departmentId());
         String ^ name =
             Ui::S(me.title().empty() ? me.fullName() : me.title() + " " + me.fullName());
@@ -1102,7 +1177,8 @@ protected:
             gcnew array<Fig ^>{
                 gcnew Fig("Classes", ((int)classes.size()).ToString(), "this semester", false, -1),
                 gcnew Fig("Students", students.ToString(), "in your classes", false, -1),
-                gcnew Fig("To grade", nullptr, nullptr, true, -1)});
+                toGradeFig});
+        Clickable(toGradeFig, Go::EnterGrades);
 
         int sideW = 300, mainW = width - sideW - 16, top = 120;
         Ui::Card ^ panel = gcnew Ui::Card();
@@ -1115,10 +1191,21 @@ protected:
                       gcnew array<int>{14, 50, 16, 20}, (int)classes.size(),
                       "Your classes will show here once courses are assigned to you.");
         if (grid != nullptr) {
-            for (const uarms::OfferingInfo& o : classes) {
+            for (size_t i = 0; i < classes.size(); ++i) {
+                const uarms::OfferingInfo& o = classes[i];
+                String ^ state = String::Format("{0} of {1} entered", graded[i], total[i]);
+                if (total[i] < 0) {
+                    state = "-";
+                } else if (total[i] == 0) {
+                    state = "No students";
+                } else if (graded[i] == total[i]) {
+                    state = "All entered";
+                }
                 int r = grid->Rows->Add(Ui::S(o.course.code()), Ui::S(o.course.title()),
-                                        String::Format("{0}", o.enrolled), "Not entered");
-                grid->Rows[r]->Cells[3]->Style->ForeColor = Ui::Muted();
+                                        String::Format("{0}", o.enrolled), state);
+                if (total[i] != 0 && graded[i] != total[i]) {
+                    grid->Rows[r]->Cells[3]->Style->ForeColor = Ui::Muted();
+                }
             }
             grid->CellDoubleClick +=
                 gcnew DataGridViewCellEventHandler(this, &FacultyDashboard::OpenClasses);
@@ -1133,9 +1220,9 @@ protected:
               gcnew array<String ^>{"Class lists for your courses", "Grades for your courses",
                                          "All courses and credits", "Your details and phone",
                                          "Pick a new password"},
-              gcnew array<Go>{Go::MyClasses, Go::Soon, Go::Catalogue, Go::Profile,
+              gcnew array<Go>{Go::MyClasses, Go::EnterGrades, Go::Catalogue, Go::Profile,
                               Go::ChangePassword},
-              gcnew array<String ^>{nullptr, "Favour", nullptr, nullptr, nullptr});
+              nullptr);
         SignInsPanel(body, 30 + mainW + 16, top);
     }
 
@@ -1156,9 +1243,11 @@ protected:
         std::vector<uarms::RegisteredCourse> courses =
             app_->registration().coursesOf(*session_, session_->personId, true);
         String ^ programme = "No programme yet";
+        double required = uarms::Programme::kDefaultCreditsRequired;
         for (const uarms::Programme& p : app_->academics().listProgrammes(*session_)) {
             if (p.programmeId() == me.programmeId()) {
                 programme = Ui::S(p.name());
+                required = p.creditsRequired();
             }
         }
         String ^ meta = String::Format("{0}, admitted {1}. {2}", programme, me.admissionYear(),
@@ -1170,9 +1259,7 @@ protected:
                            me.lastName()),
               Ui::S(me.displayName()), meta, gcnew array<String ^>{Ui::S(me.indexNumber())},
               status,
-              gcnew array<Fig ^>{gcnew Fig("CGPA", nullptr, nullptr, true, -1),
-                                      gcnew Fig("Credits", nullptr, nullptr, true, -1),
-                                      gcnew Fig("Balance", nullptr, nullptr, true, -1)});
+              MyFigures(required));
 
         int sideW = 300, mainW = width - sideW - 16, top = 120;
         Ui::Card ^ panel = gcnew Ui::Card();
@@ -1202,15 +1289,67 @@ protected:
               gcnew array<String ^>{"Courses this semester", "Register or drop a course",
                                          "Charges, payments, balance", "Grades and CGPA",
                                          "Your details and contact info", "Pick a new password"},
-              gcnew array<Go>{Go::Catalogue, Go::RegisterCourses, Go::Soon, Go::Soon, Go::Profile,
-                              Go::ChangePassword},
-              gcnew array<String ^>{nullptr, nullptr, "Favour", "Favour", nullptr, nullptr});
+              gcnew array<Go>{Go::Catalogue, Go::RegisterCourses, Go::MyFees, Go::MyTranscript,
+                              Go::Profile, Go::ChangePassword},
+              nullptr);
         SignInsPanel(body, 30 + mainW + 16, top);
     }
 
 private:
     void OpenRegister(Object ^, DataGridViewCellEventArgs ^) {
         Open(Go::RegisterCourses, 0);
+    }
+    // CGPA, credits and balance from Favour's transcript and fee services.
+    // A "-" if one cannot be read, so the dashboard still opens.
+    array<Fig ^> ^ MyFigures(double required) {
+        String ^ gpa = "-";
+        String ^ gpaSub = "No grades yet";
+        String ^ earned = "-";
+        double bar = -1;
+        try {
+            uarms::Transcript t = app_->transcripts().build(*session_, session_->personId);
+            earned = Ui::S(uarms::money::fixed1(t.creditsEarned()));
+            if (required > 0) {
+                bar = t.creditsEarned() / required;
+            }
+            if (!t.grades().empty()) {
+                gpa = Ui::S(uarms::money::fixed2(t.gpa()));
+                gpaSub = "Below 2.00, no class yet";
+                if (!t.degreeClass().empty()) {
+                    gpaSub = Ui::S(t.degreeClass());
+                }
+            }
+        } catch (const std::exception&) {
+            gpaSub = "Could not load";
+        }
+        String ^ credSub = "of " + Ui::S(uarms::money::fixed1(required)) + " to graduate";
+
+        String ^ balance = "-";
+        String ^ balSub = "No fees yet";
+        try {
+            uarms::FeeStatement st = app_->fees().statement(*session_, session_->personId);
+            if (!st.charges.empty() || !st.payments.empty()) {
+                balance = Ui::S(uarms::money::format(Math::Abs(st.balance)));
+                if (st.balance > 0.005) {
+                    balSub = "GHS still owed";
+                } else if (st.balance < -0.005) {
+                    balSub = "GHS in credit";
+                } else {
+                    balance = "0.00";
+                    balSub = "Fully paid";
+                }
+            }
+        } catch (const std::exception&) {
+            balSub = "Could not load";
+        }
+
+        Fig ^ cgpaFig = gcnew Fig("CGPA", gpa, gpaSub, false, -1);
+        Fig ^ credFig = gcnew Fig("Credits", earned, credSub, false, bar);
+        Fig ^ balFig = gcnew Fig("Balance", balance, balSub, false, -1);
+        Clickable(cgpaFig, Go::MyTranscript);
+        Clickable(credFig, Go::MyTranscript);
+        Clickable(balFig, Go::MyFees);
+        return gcnew array<Fig ^>{cgpaFig, credFig, balFig};
     }
 };
 

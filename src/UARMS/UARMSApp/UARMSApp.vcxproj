@@ -180,6 +180,7 @@
     <ClInclude Include="forms\people\StaffForm.h" />
     <ClInclude Include="forms\people\StudentEditor.h" />
     <ClInclude Include="forms\people\StudentsForm.h" />
+    <ClInclude Include="forms\records\RecordsForms.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

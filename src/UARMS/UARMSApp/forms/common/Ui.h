@@ -1228,13 +1228,15 @@ public
 enum class Pill { Good, Soon, Problem, Plain };
 inline Pill PillFor(String ^ text) {
     String ^ t = text->ToLower();
-    if (String::Equals(t, "active") || t->StartsWith("has login")) {
+    if (String::Equals(t, "active") || t->StartsWith("has login") || String::Equals(t, "graded") ||
+        String::Equals(t, "paid up") || String::Equals(t, "in credit") ||
+        String::Equals(t, "payment")) {
         return Pill::Good;
     }
     if (t->StartsWith("locked")) {
         return Pill::Problem;
     }
-    if (t->StartsWith("must")) {
+    if (t->StartsWith("must") || String::Equals(t, "not graded") || String::Equals(t, "owes")) {
         return Pill::Soon;
     }
     return Pill::Plain;

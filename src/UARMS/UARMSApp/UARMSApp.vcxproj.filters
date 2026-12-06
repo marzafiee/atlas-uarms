@@ -71,5 +71,8 @@
     <ClInclude Include="forms\common\AppearanceForm.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="forms\records\RecordsForms.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
