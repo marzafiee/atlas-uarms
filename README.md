@@ -1,3 +1,5 @@
+<div align="center">
+
 # Atlas UARMS
 
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)
@@ -12,7 +14,9 @@
 
 Atlas UARMS (University Academic Records Management System) keeps a registry's records in one place: students, lecturers and admin staff, departments, programmes, courses and semesters, course registration, grades, transcripts, fees and the graduating list. It comes with a Windows Forms app, a console app and a fully scripted database.
 
-## Contents
+</div>
+
+## Table of contents
 
 - [Features](#features)
 - [Requirements](#requirements)
