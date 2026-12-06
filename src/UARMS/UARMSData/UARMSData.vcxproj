@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -29,26 +29,26 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -155,10 +155,52 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AppServices.h" />
+    <ClInclude Include="academics\MySqlCourseRepository.h" />
+    <ClInclude Include="academics\MySqlDepartmentRepository.h" />
+    <ClInclude Include="academics\MySqlEnrollmentRepository.h" />
+    <ClInclude Include="academics\MySqlOfferingRepository.h" />
+    <ClInclude Include="academics\MySqlProgrammeRepository.h" />
+    <ClInclude Include="academics\MySqlSemesterRepository.h" />
+    <ClInclude Include="db\Config.h" />
+    <ClInclude Include="db\Database.h" />
     <ClInclude Include="db\DriverInfo.h" />
+    <ClInclude Include="db\Repository.h" />
+    <ClInclude Include="db\SqlHelpers.h" />
+    <ClInclude Include="people\Argon2PasswordHasher.h" />
+    <ClInclude Include="people\MySqlAdminStaffRepository.h" />
+    <ClInclude Include="people\MySqlAuditLog.h" />
+    <ClInclude Include="people\MySqlAuditReader.h" />
+    <ClInclude Include="people\MySqlFacultyRepository.h" />
+    <ClInclude Include="people\MySqlStudentRepository.h" />
+    <ClInclude Include="people\MySqlUserAccountRepository.h" />
+    <ClInclude Include="people\PersonRows.h" />
+    <ClInclude Include="records\MySqlFeeRepository.h" />
+    <ClInclude Include="records\MySqlGradeRepository.h" />
+    <ClInclude Include="records\RecordsSql.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="AppServices.cpp" />
+    <ClCompile Include="academics\MySqlCourseRepository.cpp" />
+    <ClCompile Include="academics\MySqlDepartmentRepository.cpp" />
+    <ClCompile Include="academics\MySqlEnrollmentRepository.cpp" />
+    <ClCompile Include="academics\MySqlOfferingRepository.cpp" />
+    <ClCompile Include="academics\MySqlProgrammeRepository.cpp" />
+    <ClCompile Include="academics\MySqlSemesterRepository.cpp" />
+    <ClCompile Include="db\Config.cpp" />
+    <ClCompile Include="db\Database.cpp" />
     <ClCompile Include="db\DriverInfo.cpp" />
+    <ClCompile Include="db\SqlHelpers.cpp" />
+    <ClCompile Include="people\Argon2PasswordHasher.cpp" />
+    <ClCompile Include="people\MySqlAdminStaffRepository.cpp" />
+    <ClCompile Include="people\MySqlAuditLog.cpp" />
+    <ClCompile Include="people\MySqlAuditReader.cpp" />
+    <ClCompile Include="people\MySqlFacultyRepository.cpp" />
+    <ClCompile Include="people\MySqlStudentRepository.cpp" />
+    <ClCompile Include="people\MySqlUserAccountRepository.cpp" />
+    <ClCompile Include="people\PersonRows.cpp" />
+    <ClCompile Include="records\MySqlFeeRepository.cpp" />
+    <ClCompile Include="records\MySqlGradeRepository.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

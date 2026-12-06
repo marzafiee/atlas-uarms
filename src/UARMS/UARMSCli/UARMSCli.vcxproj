@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -29,26 +29,26 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -155,6 +155,15 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="UARMSCli.cpp" />
+    <ClCompile Include="ui\AcademicsMenu.cpp" />
+    <ClCompile Include="ui\AdminMenu.cpp" />
+    <ClCompile Include="ui\CliApp.cpp" />
+    <ClCompile Include="ui\Console.cpp" />
+    <ClCompile Include="ui\FacultyMenu.cpp" />
+    <ClCompile Include="ui\LoginMenu.cpp" />
+    <ClCompile Include="ui\RoleMenu.cpp" />
+    <ClCompile Include="ui\StudentMenu.cpp" />
+    <ClCompile Include="ui\RecordsMenu.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\UARMSCore\UARMSCore.vcxproj">
@@ -163,6 +172,17 @@
     <ProjectReference Include="..\UARMSData\UARMSData.vcxproj">
       <Project>{0297b73b-1429-43ba-9537-8123b075aa26}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ui\AcademicsMenu.h" />
+    <ClInclude Include="ui\AdminMenu.h" />
+    <ClInclude Include="ui\CliApp.h" />
+    <ClInclude Include="ui\Console.h" />
+    <ClInclude Include="ui\FacultyMenu.h" />
+    <ClInclude Include="ui\LoginMenu.h" />
+    <ClInclude Include="ui\RoleMenu.h" />
+    <ClInclude Include="ui\StudentMenu.h" />
+    <ClInclude Include="ui\RecordsMenu.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -19,10 +19,92 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="academics\AcademicService.cpp" />
+    <ClCompile Include="academics\Course.cpp" />
+    <ClCompile Include="academics\CourseOffering.cpp" />
+    <ClCompile Include="academics\Department.cpp" />
+    <ClCompile Include="academics\Enrollment.cpp" />
+    <ClCompile Include="academics\Programme.cpp" />
+    <ClCompile Include="academics\RegistrationRules.cpp" />
+    <ClCompile Include="academics\RegistrationService.cpp" />
+    <ClCompile Include="academics\Semester.cpp" />
+    <ClCompile Include="common\AccessControl.cpp" />
+    <ClCompile Include="common\Role.cpp" />
+    <ClCompile Include="common\Validation.cpp" />
     <ClCompile Include="common\Version.cpp" />
+    <ClCompile Include="people\ActivityService.cpp" />
+    <ClCompile Include="people\AdminStaff.cpp" />
+    <ClCompile Include="people\AuthService.cpp" />
+    <ClCompile Include="people\Faculty.cpp" />
+    <ClCompile Include="people\PeopleService.cpp" />
+    <ClCompile Include="people\Person.cpp" />
+    <ClCompile Include="people\Student.cpp" />
+    <ClCompile Include="people\UserAccount.cpp" />
+    <ClCompile Include="people\Username.cpp" />
+    <ClCompile Include="records\FeeCharge.cpp" />
+    <ClCompile Include="records\FeeService.cpp" />
+    <ClCompile Include="records\Grade.cpp" />
+    <ClCompile Include="records\GradingService.cpp" />
+    <ClCompile Include="records\GraduationService.cpp" />
+    <ClCompile Include="records\Money.cpp" />
+    <ClCompile Include="records\Payment.cpp" />
+    <ClCompile Include="records\Transcript.cpp" />
+    <ClCompile Include="records\TranscriptService.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="academics\AcademicService.h" />
+    <ClInclude Include="academics\Course.h" />
+    <ClInclude Include="academics\CourseOffering.h" />
+    <ClInclude Include="academics\Department.h" />
+    <ClInclude Include="academics\Enrollment.h" />
+    <ClInclude Include="academics\ICourseRepository.h" />
+    <ClInclude Include="academics\IDepartmentRepository.h" />
+    <ClInclude Include="academics\IEnrollmentRepository.h" />
+    <ClInclude Include="academics\IOfferingRepository.h" />
+    <ClInclude Include="academics\IProgrammeRepository.h" />
+    <ClInclude Include="academics\ISemesterRepository.h" />
+    <ClInclude Include="academics\Programme.h" />
+    <ClInclude Include="academics\RegistrationRules.h" />
+    <ClInclude Include="academics\RegistrationService.h" />
+    <ClInclude Include="academics\Semester.h" />
+    <ClInclude Include="common\AccessControl.h" />
+    <ClInclude Include="common\DateTime.h" />
+    <ClInclude Include="common\Exceptions.h" />
+    <ClInclude Include="common\Permission.h" />
+    <ClInclude Include="common\Role.h" />
+    <ClInclude Include="common\Session.h" />
+    <ClInclude Include="common\Validation.h" />
     <ClInclude Include="common\Version.h" />
+    <ClInclude Include="people\ActivityService.h" />
+    <ClInclude Include="people\AdminStaff.h" />
+    <ClInclude Include="people\AuthService.h" />
+    <ClInclude Include="people\Faculty.h" />
+    <ClInclude Include="people\IAdminStaffRepository.h" />
+    <ClInclude Include="people\IAuditLog.h" />
+    <ClInclude Include="people\IAuditReader.h" />
+    <ClInclude Include="people\IFacultyRepository.h" />
+    <ClInclude Include="people\IPasswordHasher.h" />
+    <ClInclude Include="people\IStudentRepository.h" />
+    <ClInclude Include="people\IUserAccountRepository.h" />
+    <ClInclude Include="people\PeopleService.h" />
+    <ClInclude Include="people\Person.h" />
+    <ClInclude Include="people\Student.h" />
+    <ClInclude Include="people\UserAccount.h" />
+    <ClInclude Include="people\Username.h" />
+    <ClInclude Include="records\DegreeClass.h" />
+    <ClInclude Include="records\FeeCharge.h" />
+    <ClInclude Include="records\FeeService.h" />
+    <ClInclude Include="records\Grade.h" />
+    <ClInclude Include="records\GradeScale.h" />
+    <ClInclude Include="records\GradingService.h" />
+    <ClInclude Include="records\GraduationService.h" />
+    <ClInclude Include="records\IFeeRepository.h" />
+    <ClInclude Include="records\IGradeRepository.h" />
+    <ClInclude Include="records\Money.h" />
+    <ClInclude Include="records\Payment.h" />
+    <ClInclude Include="records\RecordsTypes.h" />
+    <ClInclude Include="records\Transcript.h" />
+    <ClInclude Include="records\TranscriptService.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
@@ -35,26 +117,26 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
