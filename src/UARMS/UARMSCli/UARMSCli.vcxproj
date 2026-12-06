@@ -163,6 +163,7 @@
     <ClCompile Include="ui\LoginMenu.cpp" />
     <ClCompile Include="ui\RoleMenu.cpp" />
     <ClCompile Include="ui\StudentMenu.cpp" />
+    <ClCompile Include="ui\RecordsMenu.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\UARMSCore\UARMSCore.vcxproj">
@@ -181,6 +182,7 @@
     <ClInclude Include="ui\LoginMenu.h" />
     <ClInclude Include="ui\RoleMenu.h" />
     <ClInclude Include="ui\StudentMenu.h" />
+    <ClInclude Include="ui\RecordsMenu.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

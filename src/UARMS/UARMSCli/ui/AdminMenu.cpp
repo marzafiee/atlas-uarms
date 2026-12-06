@@ -2,6 +2,7 @@
 
 #include "AcademicsMenu.h"
 #include "Console.h"
+#include "RecordsMenu.h"
 #include "common/DateTime.h"
 #include "common/Exceptions.h"
 #include "common/Validation.h"
@@ -59,7 +60,7 @@ void AdminMenu::show() {
                   << "  14. Change my password\n"
                   << "  15. System info\n"
                   << "  20. Academics (courses, offerings, registration)\n"
-                  // Favour: << "  30. Records (grades, fees, reports)\n"
+                  << "  30. Records (fees, transcripts, graduating list)\n"
                   << "   0. Log out\n";
 
         int choice = Console::readInt("Choose: ", 0, 99);
@@ -114,7 +115,9 @@ void AdminMenu::show() {
         case 20:
             AcademicsMenu(services_, session_).show();
             break;
-        // Favour: case 30: RecordsMenu(services_, session_).show(); break;
+        case 30:
+            RecordsMenu(services_, session_).show();
+            break;
         default:
             Console::printError("Not a menu option.");
         }

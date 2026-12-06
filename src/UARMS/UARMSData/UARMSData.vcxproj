@@ -175,6 +175,9 @@
     <ClInclude Include="people\MySqlStudentRepository.h" />
     <ClInclude Include="people\MySqlUserAccountRepository.h" />
     <ClInclude Include="people\PersonRows.h" />
+    <ClInclude Include="records\MySqlFeeRepository.h" />
+    <ClInclude Include="records\MySqlGradeRepository.h" />
+    <ClInclude Include="records\RecordsSql.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AppServices.cpp" />
@@ -196,6 +199,8 @@
     <ClCompile Include="people\MySqlStudentRepository.cpp" />
     <ClCompile Include="people\MySqlUserAccountRepository.cpp" />
     <ClCompile Include="people\PersonRows.cpp" />
+    <ClCompile Include="records\MySqlFeeRepository.cpp" />
+    <ClCompile Include="records\MySqlGradeRepository.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -147,6 +147,7 @@
   <ItemGroup>
     <ClCompile Include="AcademicsTests.cpp" />
     <ClCompile Include="UARMSTests.cpp" />
+    <ClCompile Include="RecordsTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\UARMSCore\UARMSCore.vcxproj">

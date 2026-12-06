@@ -41,6 +41,15 @@
     <ClCompile Include="people\Student.cpp" />
     <ClCompile Include="people\UserAccount.cpp" />
     <ClCompile Include="people\Username.cpp" />
+    <ClCompile Include="records\FeeCharge.cpp" />
+    <ClCompile Include="records\FeeService.cpp" />
+    <ClCompile Include="records\Grade.cpp" />
+    <ClCompile Include="records\GradingService.cpp" />
+    <ClCompile Include="records\GraduationService.cpp" />
+    <ClCompile Include="records\Money.cpp" />
+    <ClCompile Include="records\Payment.cpp" />
+    <ClCompile Include="records\Transcript.cpp" />
+    <ClCompile Include="records\TranscriptService.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="academics\AcademicService.h" />
@@ -82,6 +91,20 @@
     <ClInclude Include="people\Student.h" />
     <ClInclude Include="people\UserAccount.h" />
     <ClInclude Include="people\Username.h" />
+    <ClInclude Include="records\DegreeClass.h" />
+    <ClInclude Include="records\FeeCharge.h" />
+    <ClInclude Include="records\FeeService.h" />
+    <ClInclude Include="records\Grade.h" />
+    <ClInclude Include="records\GradeScale.h" />
+    <ClInclude Include="records\GradingService.h" />
+    <ClInclude Include="records\GraduationService.h" />
+    <ClInclude Include="records\IFeeRepository.h" />
+    <ClInclude Include="records\IGradeRepository.h" />
+    <ClInclude Include="records\Money.h" />
+    <ClInclude Include="records\Payment.h" />
+    <ClInclude Include="records\RecordsTypes.h" />
+    <ClInclude Include="records\Transcript.h" />
+    <ClInclude Include="records\TranscriptService.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
