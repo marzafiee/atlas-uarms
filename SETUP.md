@@ -4,12 +4,25 @@ Follow these steps once on your computer. Tick each box as you go.
 
 ## 1. Install the tools
 
-- [ ] **Visual Studio Community 2026.** In the installer, choose the workload **Desktop development with C++**. Then on the **Individual components** tab, tick:
+- [ ] **Visual Studio Community 2026** (or 2022, see below). In the installer, choose the workload **Desktop development with C++**. Then on the **Individual components** tab, tick:
   - C++/CLI support (Latest MSVC)
   - .NET Framework 4.8 targeting pack
   - vcpkg package manager
 - [ ] **MySQL Server 8.4** and **MySQL Workbench**
 - [ ] **GitHub Desktop**, signed in to your GitHub account
+
+### Using Visual Studio 2022 instead
+
+The project builds on VS 2022 and VS 2026. On VS 2022:
+
+- [ ] Open **Visual Studio Installer** > **Update** to get the latest VS 2022 (older versions cannot open `.slnx` files)
+- [ ] **Modify** > **Individual components** and tick:
+  - C++/CLI support for v143 build tools (Latest)
+  - .NET Framework 4.8 targeting pack
+  - vcpkg package manager
+- [ ] If VS will not open `UARMS.slnx`: **Tools** > **Options** > **Environment** > **Preview Features** > tick **Use Solution File Persistence Model**, then restart VS
+- [ ] If VS asks to **Retarget** or **Upgrade** the projects, click **Cancel** or **No Upgrade**
+- [ ] Never commit `.vcxproj` changes you did not make on purpose. In GitHub Desktop, right-click > **Discard changes**.
 
 ## 2. Install MySQL Connector/C++
 

@@ -9,9 +9,9 @@ How we work together on Atlas UARMS.
 
 | Member | Branch | Folders you own |
 | --- | --- | --- |
-| Eyra Inez Anne-Marie Agbenu | `people` | `UARMSCore/people`, `UARMSData/people`, `common`, `db` |
-| Favour | `academics` | `UARMSCore/academics`, `UARMSData/academics` |
-| Suzie | `records` | `UARMSCore/records`, `UARMSData/records` |
+| Inez | `people` | `UARMSCore/people`, `UARMSData/people`, `common`, `db` |
+| Suzie | `academics` | `UARMSCore/academics`, `UARMSData/academics` |
+| Favour | `records` | `UARMSCore/records`, `UARMSData/records` |
 
 Only edit files in your own folders. If you need a change somewhere else, ask the owner.
 
