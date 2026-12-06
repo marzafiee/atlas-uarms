@@ -38,8 +38,7 @@ C:\libs\mysql-connector-cpp\lib64
 
 ## 3. Get the code
 
-- [ ] Ask Inez to add you as a collaborator, then accept the email invite
-- [ ] In GitHub Desktop: **File** > **Clone repository** > `marzafiee/atlas-uarms`
+- [ ] In GitHub Desktop: **File** > **Clone repository** > `marzafiee/atlas-uarms`. Or, on GitHub, select **Code** > **Download ZIP** and extract it
 - [ ] Save it somewhere short, for example `C:\Users\<you>\dev\atlas-uarms`
 
 ## 4. Turn on vcpkg (once per computer)
@@ -51,25 +50,35 @@ C:\libs\mysql-connector-cpp\lib64
 vcpkg integrate install
 ```
 
-## 5. Build and run
+You do not install libsodium yourself. `src/UARMS/vcpkg.json` lists it, so vcpkg downloads it during the first build.
+
+## 5. Build the database
+
+- [ ] Open MySQL Workbench and connect as root
+- [ ] Open `database/00_reset.sql`. If you like, replace `CHANGE_ME` (it appears twice) with your own password for `uarms_app`
+- [ ] Run it with the lightning bolt icon
+- [ ] Do the same for `01_people_schema.sql`, `02_academics_schema.sql`, `03_records_schema.sql` and `04_seed.sql`, in that order
+- [ ] Check the results at the end of `04_seed.sql`: 8 people, 7 grade rows and 5 GPAs
+- [ ] For the demo data, also run `05_ashesi_programmes.sql`, then `06_demo_data.sql`
+
+`07_reset_demo.sql` is only needed after you try the two demo scenarios. It removes Ewurabena Hagan's new payment and Kofi Boadu's new grade, so you can run them again.
+
+## 6. Connect the app to the database
+
+- [ ] In `src\UARMS`, copy `db.example.ini` and name the copy `db.ini`
+- [ ] Open `db.ini` and set `password=` to the `uarms_app` password from step 5 (`CHANGE_ME` unless you changed it)
+
+`db.ini` is in `.gitignore`, so your password never goes to GitHub.
+
+## 7. Build and run
 
 - [ ] Open `src\UARMS\UARMS.slnx`
 - [ ] In the toolbar, choose **Release** and **x64**
-- [ ] Right-click **UARMSCli** > **Set as Startup Project**
+- [ ] Right-click **UARMSApp** > **Set as Startup Project**
 - [ ] **Build** > **Build Solution**. The first build takes a few minutes because vcpkg downloads libsodium.
-- [ ] Press **Ctrl+F5**. You should see:
+- [ ] Press **Ctrl+F5**. The first time, the app opens **First-time setup**: create the first admin with your own password.
 
-```
-Atlas UARMS 0.1.0
-Driver: MySQL Connector C++ (libmysql) 26.10.0
-libsodium: 1.0.22
-```
-
-If you see those 3 lines, you are set up. Post a screenshot in the group chat.
-
-## 6. Database
-
-Coming in the next update: the SQL scripts and a `db.ini` file for your own MySQL password.
+For the console app, set **UARMSCli** as the startup project. For the automated tests, set **UARMSTests** as the startup project. You should see 193 passed.
 
 ## Troubleshooting
 
@@ -81,3 +90,6 @@ Coming in the next update: the SQL scripts and a `db.ini` file for your own MySQ
 | `mysqlcppconn-10-vs14.dll was not found` when running | Rebuild the solution; the build copies the DLLs next to the .exe. |
 | No **vcpkg** page in project Properties | Run step 4, then restart Visual Studio. |
 | Build errors about Debug or RuntimeLibrary | Switch the toolbar to **Release** and **x64**. |
+| The app cannot connect to MySQL | Check that `db.ini` is in `src\UARMS`, that its password matches `00_reset.sql`, and that the MySQL service is running. |
+| Workbench: `Error Code: 1046. No database selected` | Add `USE uarms;` at the top of the query, or double-click `uarms` in the Schemas list. |
+| Workbench Data Export: mysqldump Version Mismatch | **Edit** > **Preferences** > **Administration** > **Path to mysqldump Tool**: choose `C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqldump.exe`. |
