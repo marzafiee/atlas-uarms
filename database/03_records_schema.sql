@@ -4,7 +4,8 @@
 
 -- #####################################################################
 -- PART 3: RECORDS
--- UML package Records: GradeScale, Grade, DegreeClass, FeeCharge,
+-- Owner: Favour
+-- UML package Records_Favour: GradeScale, Grade, DegreeClass, FeeCharge,
 -- Payment, Transcript (views only). Used by GradingService, FeeService,
 -- TranscriptService and GraduationService through MySqlGradeRepository
 -- and MySqlFeeRepository.
@@ -16,7 +17,7 @@ USE uarms;
 
 -- =====================================================================
 -- TABLE grade_scale
---   UML class   : GradeScale                        package Records
+--   UML class   : GradeScale                        package Records_Favour
 --   What it is  : the grading table. One row per letter, e.g.
 --                 A = 80.00 to 84.99 = 4.00 points.
 --   UML -> SQL  : letter_ -> letter    minScore_ -> min_score
@@ -50,7 +51,7 @@ CREATE TABLE grade_scale (
 
 -- =====================================================================
 -- TABLE grades
---   UML class   : Grade                             package Records
+--   UML class   : Grade                             package Records_Favour
 --   What it is  : the final score one student got in one enrollment.
 --   UML -> SQL  : score_ -> score
 --                 letter_ is NOT stored. MySqlGradeRepository fills it in
@@ -91,7 +92,7 @@ CREATE TABLE grades (
 
 -- =====================================================================
 -- TABLE degree_classes
---   UML class   : DegreeClass                       package Records
+--   UML class   : DegreeClass                       package Records_Favour
 --   What it is  : the honours a graduate gets for their CGPA. A student
 --                 gets the row with the highest min_gpa that is not
 --                 above their CGPA.
@@ -105,7 +106,7 @@ CREATE TABLE grades (
 -- =====================================================================
 CREATE TABLE degree_classes (
     degree_class_id INT AUTO_INCREMENT PRIMARY KEY,
-    name            VARCHAR(40) NOT NULL UNIQUE,     -- e.g. Magna Cum Laude
+    name            VARCHAR(40) NOT NULL UNIQUE,     -- e.g. Cum Laude (First Class)
     min_gpa         DECIMAL(3,2) NOT NULL UNIQUE,    -- e.g. 3.70
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -117,7 +118,7 @@ CREATE TABLE degree_classes (
 
 -- =====================================================================
 -- TABLE fee_charges
---   UML class   : FeeCharge                         package Records
+--   UML class   : FeeCharge                         package Records_Favour
 --   What it is  : money a student owes, e.g. Tuition Fall 2026.
 --   UML -> SQL  : description_ -> description    amount_ -> amount
 --   Not on UML  : charge_id, timestamps
@@ -152,7 +153,7 @@ CREATE TABLE fee_charges (
 
 -- =====================================================================
 -- TABLE payments
---   UML class   : Payment                           package Records
+--   UML class   : Payment                           package Records_Favour
 --   What it is  : money a student paid.
 --   UML -> SQL  : amount_ -> amount    paidOn_ -> paid_on    method_ -> method
 --   Not on UML  : payment_id, recorded_by, timestamps
@@ -297,7 +298,8 @@ WHERE st.status = 'ACTIVE'
 -- sample data file)
 -- =====================================================================
 
--- PLACEHOLDER grade scale.
+-- PLACEHOLDER grade scale. TODO Favour: check every row against the
+-- "Grading Guidelines" section of the Ashesi Student Handbook and fix it.
 INSERT INTO grade_scale (letter, min_score, max_score, grade_points) VALUES
     ('A+', 85.00, 100.00, 4.00),
     ('A',  80.00,  84.99, 4.00),
@@ -310,14 +312,23 @@ INSERT INTO grade_scale (letter, min_score, max_score, grade_points) VALUES
     ('E',  45.00,  49.99, 0.50),
     ('F',   0.00,  44.99, 0.00);
 
--- Ashesi graduation honours, from the Ashesi Academic Catalog 2026-2027,
--- section 1.6 (Table 1-2). Below 2.00 a student cannot graduate, so
--- there is no row for it.
--- The catalog also lists the University of Cape Coast classes, if the
--- team prefers those: First Class 3.60, Second Class (Upper) 2.95,
--- Second Class (Lower) 2.45, Third Class 2.00.
+-- Degree classes: both scales from the Ashesi Academic Catalog
+-- 2026-2027, section 1.6 (Table 1-2), in one name: the Ashesi honour
+-- first, then the class named in the brief in brackets.
+--   Ashesi honours: Summa Cum Laude 3.85, Magna Cum Laude 3.70,
+--     Cum Laude 3.50.
+--   Classes (named in the brief, also in the catalog): First Class 3.60,
+--     Second Class Upper 2.95, Second Class Lower 2.45, Third Class 2.00.
+-- The two scales change at different GPAs, so there is one row for each
+-- GPA where either scale changes, and every name is true on both.
+-- Example: a CGPA of 3.65 is Cum Laude for Ashesi and First Class in
+-- the brief, so it gets "Cum Laude (First Class)".
+-- Below 2.00 a student cannot graduate, so there is no row for it.
 INSERT INTO degree_classes (name, min_gpa) VALUES
-    ('Summa Cum Laude',       3.85),
-    ('Magna Cum Laude',       3.70),
-    ('Cum Laude',             3.50),
-    ('Bachelor (no honours)', 2.00);
+    ('Summa Cum Laude (First Class)',   3.85),
+    ('Magna Cum Laude (First Class)',   3.70),
+    ('Cum Laude (First Class)',         3.60),
+    ('Cum Laude (Second Class Upper)',  3.50),
+    ('No honours (Second Class Upper)', 2.95),
+    ('No honours (Second Class Lower)', 2.45),
+    ('No honours (Third Class)',        2.00);
