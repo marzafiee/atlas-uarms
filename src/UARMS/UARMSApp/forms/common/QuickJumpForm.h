@@ -31,6 +31,7 @@ public:
     String ^ Number; // a person: index or staff number
     String ^ Initials;
     bool Locked; // a person: locked after 5 wrong passwords
+    int Glyph;   // a screen: the same icon as its tile (0 = none)
 
     static JumpItem ^ MakeHeading(String ^ text) {
         JumpItem ^ it = gcnew JumpItem();
@@ -356,7 +357,7 @@ private:
         bool on = (e->State & DrawItemState::Selected) == DrawItemState::Selected;
         g->SmoothingMode = SmoothingMode::AntiAlias;
         if (on) {
-            SolidBrush selected(Ui::Soft());
+            SolidBrush selected(Ui::SelectedRow());
             g->FillPath(% selected, Ui::Rounded(RectangleF((float)r.X + 2, (float)r.Y + 2,
                                                            (float)r.Width - 4, (float)r.Height - 4),
                                                 10));
@@ -371,6 +372,9 @@ private:
                                    Ui::Ink(),
                                    TextFormatFlags::HorizontalCenter |
                                        TextFormatFlags::VerticalCenter | TextFormatFlags::NoPrefix);
+        } else if (it->Glyph != 0 && Ui::IconFont::Get(11.25f) != nullptr) {
+            g->FillPath(% chip, Ui::Rounded(icon, 8));
+            Ui::DrawIcon(g, it->Glyph, 11.25f, Rectangle(r.X + 10, r.Y + 9, 30, 30), Ui::Muted());
         } else {
             g->FillPath(% chip, Ui::Rounded(icon, 8));
             SolidBrush mark(Ui::Muted());
@@ -395,7 +399,7 @@ private:
             int width = TextRenderer::MeasureText(g, it->Title->Substring(at, query_->Length),
                                                   titleFont, big, flags)
                             .Width;
-            SolidBrush marker(Ui::Rgb(0xFFF0B8));
+            SolidBrush marker(Ui::Marker());
             g->FillRectangle(% marker, x + before - 1, r.Y + 7, width + 2, 19);
         }
 

@@ -6,6 +6,7 @@
 
 #include "academics/CatalogueForms.h"
 #include "academics/OfferingForms.h"
+#include "common/AppearanceForm.h"
 #include "common/ChangePasswordForm.h"
 #include "common/QuickJumpForm.h"
 #include "common/Ui.h"
@@ -111,6 +112,7 @@ enum class Go {
     ChangePassword,
     SystemInfo,
     AuditLog,
+    Appearance,
     Soon
 };
 
@@ -162,6 +164,7 @@ protected:
             t->AccessibleName = titles[i];
             t->Location = Point(x + (i % perRow) * (w + gap), y + (i / perRow) * (h + gap));
             t->Size = Drawing::Size(w, h);
+            t->Glyph = GlyphFor(titles[i]);
             tileTargets_[t] = targets[i];
             if (soon) {
                 soonOwners_[t] = owners[i];
@@ -204,7 +207,33 @@ protected:
                 return;
             }
         }
-        jumpScreens_->Add(JumpItem::MakeScreen(title, sub, WordsFor(target), target));
+        JumpItem ^ item = JumpItem::MakeScreen(title, sub, WordsFor(target), target);
+        item->Glyph = GlyphFor(title);
+        jumpScreens_->Add(item);
+    }
+    // The small grey icon on a tile and in Jump to (Segoe icon font codes).
+    // 0 means no icon.
+    static int GlyphFor(String ^ title) {
+        array<String ^> ^ names = gcnew array<String ^>{
+            "Students", "Staff", "Admin staff", "Accounts",
+            "Departments", "Programmes", "Courses", "Course catalogue",
+            "Semesters", "Course offerings", "Registrations", "Register for courses",
+            "Fees and payments", "My fees", "Transcripts", "My transcript",
+            "Graduating list", "Enter grades", "My classes", "System info",
+            "My profile", "Change password", "Audit log", "Appearance"};
+        array<int> ^ codes = gcnew array<int>{
+            0xE77B, 0xE716, 0xE716, 0xE8D7,
+            0xE825, 0xE81E, 0xE8F1, 0xE8F1,
+            0xE787, 0xF0E3, 0xE70F, 0xE70F,
+            0xE8C7, 0xE8C7, 0xE8A5, 0xE8A5,
+            0xE7BE, 0xEB95, 0xE716, 0xE946,
+            0xE779, 0xE72E, 0xE81C, 0xE790};
+        for (int i = 0; i < names->Length; ++i) {
+            if (String::Equals(names[i], title)) {
+                return codes[i];
+            }
+        }
+        return 0;
     }
     void Clickable(Control ^ c, Go target) {
         tileTargets_[c] = target;
@@ -367,11 +396,13 @@ protected:
             BuildBody(body_, ClientSize.Width - 60 - SystemInformation::VerticalScrollBarWidth);
         }
         UI_CATCH(this)
+        AddJump("Appearance", "Light, dark and main colour", Go::Appearance);
         Label ^ bottom = gcnew Label(); // keeps a margin under the last control when scrolling
         bottom->Location = Point(0, BodyBottom(body_) + 24);
         bottom->Size = Drawing::Size(1, 1);
         body_->Controls->Add(bottom);
         Controls->Add(body_);
+        Ui::ThemeInputs(this);
         ResumeLayout();
     }
     static int BodyBottom(Panel ^ body) {
@@ -426,10 +457,22 @@ private:
         chip->Anchor = AnchorStyles::Top | AnchorStyles::Right;
         Controls->Add(chip);
 
+        if (tips_ == nullptr) {
+            tips_ = gcnew ToolTip();
+        }
+        // Appearance: light or dark, and the main colour.
+        Ui::LookButton ^ look = gcnew Ui::LookButton();
+        look->Location = Point(chip->Left - 8 - look->Width, 28);
+        look->Anchor = AnchorStyles::Top | AnchorStyles::Right;
+        look->Click += gcnew EventHandler(this, &DashboardForm::LookClick);
+        Controls->Add(look);
+        look->BringToFront();
+        tips_->SetToolTip(look, "Appearance: light, dark and main colour");
+
         // Shows the shortcut on screen, so people can learn it (Nielsen 6:
         // recognition rather than recall).
         Ui::RoundButton ^ jump = gcnew Ui::RoundButton("Jump to    Ctrl+K", Ui::Kind::Secondary);
-        jump->Location = Point(chip->Left - 8 - jump->Width, 28);
+        jump->Location = Point(look->Left - 8 - jump->Width, 28);
         jump->Anchor = AnchorStyles::Top | AnchorStyles::Right;
         jump->Click += gcnew EventHandler(this, &DashboardForm::JumpClick);
         Controls->Add(jump);
@@ -438,9 +481,47 @@ private:
         if (uarms::AccessControl::can(session_->role, uarms::Permission::ManagePeople)) {
             tip = "Find a screen or a person. Shortcut: Ctrl+K";
         }
-        (gcnew ToolTip())->SetToolTip(jump, tip);
+        tips_->SetToolTip(jump, tip);
     }
     void JumpClick(Object ^, EventArgs ^) { QuickJump(); }
+    // Opens after the click has finished, because a change of look
+    // replaces this button with a new one.
+    void LookClick(Object ^, EventArgs ^) {
+        BeginInvoke(gcnew MethodInvoker(this, &DashboardForm::OpenAppearance));
+    }
+
+    // Opens Appearance. The dashboard redraws after every change, so the
+    // person sees the new look straight away, behind the window.
+    void OpenAppearance() {
+        bool wasDark = Ui::IsDark();
+        Ui::UseLook(Ui::Look::Mode, Ui::Look::Main); // Match Windows: ask Windows again
+        if (Ui::IsDark() != wasDark) {
+            Restyle();
+        }
+        AppearanceForm ^ form = gcnew AppearanceForm(
+            app_, session_, gcnew EventHandler(this, &DashboardForm::LookChanged));
+        form->ShowDialog(this);
+    }
+    void LookChanged(Object ^, EventArgs ^) { Restyle(); }
+    // Builds the header and the body again in the current colours.
+    void Restyle() {
+        SuspendLayout();
+        BackColor = Ui::Bg();
+        ForeColor = Ui::Ink();
+        array<Control ^> ^ old = gcnew array<Control ^>(Controls->Count);
+        Controls->CopyTo(old, 0);
+        for each (Control ^ c in old) {
+            if (c != body_) {
+                Controls->Remove(c);
+                delete c;
+            }
+        }
+        ResumeLayout();
+        BuildHeader();
+        Rebuild();
+        Ui::TitleBar(this);
+        Ui::RepaintTitleBar(this);
+    }
 
     // Opens Jump to, then what was picked: a screen, or a person's list
     // searched for their number with them selected.
@@ -494,6 +575,8 @@ private:
             return uarms::AccessControl::can(role, uarms::Permission::ChangeOwnPassword);
         case Go::SystemInfo:
             return true; // only the admin dashboard has this tile
+        case Go::Appearance:
+            return true; // everyone
         default:
             return false;
         }
@@ -535,6 +618,8 @@ private:
             return "activity history sign-ins security";
         case Go::SystemInfo:
             return "version mysql driver about";
+        case Go::Appearance:
+            return "dark light theme colour color mode";
         default:
             return "";
         }
@@ -620,6 +705,9 @@ protected:
                                    "\nMySQL driver: " + Ui::S(uarms::data::driverInfo()) +
                                    "\nMySQL server: " + Ui::S(app_->database().serverVersion()));
                 return;
+            case Go::Appearance: // after this click or key press has finished
+                BeginInvoke(gcnew MethodInvoker(this, &DashboardForm::OpenAppearance));
+                return;
             default:
                 return;
             }
@@ -641,6 +729,7 @@ private:
     Collections::Generic::Dictionary<Control ^, Object ^> ^ tileTargets_;
     Collections::Generic::Dictionary<Control ^, String ^> ^ soonOwners_;
     Collections::Generic::List<JumpItem ^> ^ jumpScreens_;
+    ToolTip ^ tips_;
 };
 
 // ---------------------------------------------------------------- Admin
@@ -752,7 +841,7 @@ protected:
         Label ^ title = PanelTitle(needs, "Needs attention", 16, 14);
         if (attention->Count > 0) {
             Ui::Chip ^ badge =
-                gcnew Ui::Chip(attention->Count.ToString(), Ui::Accent(), Ui::White());
+                gcnew Ui::Chip(attention->Count.ToString(), Ui::Accent(), Ui::AccentText());
             badge->Location = Point(title->Right + 6, 17);
             needs->Controls->Add(badge);
         }

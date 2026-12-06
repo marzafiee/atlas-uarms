@@ -48,6 +48,7 @@ Forms::DashboardForm ^ DashboardFor(uarms::data::AppServices* app, uarms::Sessio
 int main() {
     Application::EnableVisualStyles();
     Application::SetCompatibleTextRenderingDefault(false);
+    Ui::LoadLook(); // Light, Dark or Match Windows, saved by Appearance
 
     uarms::data::AppServices* app = Connect();
     if (app == nullptr) {
@@ -67,6 +68,7 @@ int main() {
 
         while (true) {
             uarms::Session session;
+            Ui::UseLook(Ui::Look::Mode, Ui::Look::Main); // Match Windows: ask Windows again
             Forms::LoginForm ^ login = gcnew Forms::LoginForm(app, &session, username);
             if (login->ShowDialog() != DialogResult::OK) {
                 break;

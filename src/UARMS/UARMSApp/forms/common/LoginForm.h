@@ -36,7 +36,7 @@ public:
         caps_ = gcnew Label();
         caps_->Text = "Caps Lock is on";
         caps_->Font = Ui::B(9);
-        caps_->ForeColor = Ui::Rgb(0x7A4E0E); // amber text, 7:1 on the background
+        caps_->ForeColor = Ui::SoonText(); // amber text, 7:1 on the background
         caps_->AutoSize = true;
         caps_->Location = Point(36, col.Y + 2);
         caps_->Visible = false;
